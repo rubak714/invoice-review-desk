@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from reviewdesk.models import Invoice, Order, name_key, reference_key
 from reviewdesk.money import show
 
+# Rubaiya explains: This is the heart of the project. Imagine a careful friend who holds the
+# letter in one hand and our order in the other, and compares them line by line.
 TITLES = {
     "UNKNOWN_ORDER": "No matching order",
     "DUPLICATE_INVOICE": "Possible duplicate",
@@ -51,6 +53,9 @@ class Checked:
     findings: tuple[Finding, ...]
 
 
+# Rubaiya explains: The friend also has a notebook. After every letter, a line goes into it. If
+# the same letter comes again, the friend looks into the notebook and says "wait, I know this
+# one".
 def check_batch(
     invoices: Iterable[Invoice], orders: Mapping[str, Order], history: Iterable[SeenInvoice] = ()
 ) -> list[Checked]:
@@ -100,6 +105,8 @@ def _identity(supplier: str, number: str) -> tuple[str, str]:
     return name_key(supplier), reference_key(number)
 
 
+# Rubaiya explains: Somebody wrote the wrong order number? Then the friend says "maybe you mean
+# this one". But only maybe. A person has to say yes.
 def _suggestion(invoice: Invoice, orders: Mapping[str, Order]) -> str:
     """Name the orders that would fit, because most unknown orders are only typing mistakes.
 
@@ -114,6 +121,8 @@ def _suggestion(invoice: Invoice, orders: Mapping[str, Order]) -> str:
     return f" Same supplier and amount: {', '.join(fits[:3])}." if fits else ""
 
 
+# Rubaiya explains: Look at the messages. They never say only "wrong". They say what the letter
+# says, what the order says, and how far apart they are.
 def _compare(invoice: Invoice, order: Order | None, orders: Mapping[str, Order]) -> list[Finding]:
     """Compare one invoice with its order, field by field."""
     if not invoice.po_number:
