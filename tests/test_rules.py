@@ -4,6 +4,8 @@ from decimal import Decimal
 from reviewdesk.models import Invoice, Order
 from reviewdesk.rules import SeenInvoice, check_batch
 
+# Rubaiya explains: A test is a question where we already know the answer. If the computer
+# suddenly says something else, we know that somebody broke something.
 ORDERS = {
     "po1": Order(2, "PO-1", "Acme", Decimal("100.00"), "EUR"),
     "po2": Order(3, "PO-2", "Birch", Decimal("50.00"), "EUR"),
