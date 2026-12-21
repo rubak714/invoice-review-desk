@@ -13,6 +13,9 @@ class FileProblem(ValueError):
     """The file as a whole cannot be used. The message is written for the person uploading."""
 
 
+# Rubaiya explains: An invoice is a letter that says "please pay me". This is the little form
+# where the computer writes down what the letter says. "frozen" means written with a pen: nobody
+# can change it later.
 @dataclass(frozen=True)
 class Invoice:
     """One readable row of the invoice file."""
@@ -25,6 +28,8 @@ class Invoice:
     currency: str
 
 
+# Rubaiya explains: An order is our own note: "we asked for this, and it costs that much".
+# Without this note, nobody could say if the letter is right.
 @dataclass(frozen=True)
 class Order:
     """One readable row of the purchase order file."""
@@ -45,6 +50,8 @@ class RowIssue:
     message: str
 
 
+# Rubaiya explains: You know that "Room 12" and "room-12" are the same room. A computer does
+# not. So it first removes everything that is only decoration.
 def reference_key(text: str) -> str:
     """Compare numbers the way a person does: "INV-1001", "inv 1001" and "INV1001" are equal."""
     return "".join(char for char in text.casefold() if char.isalnum())
