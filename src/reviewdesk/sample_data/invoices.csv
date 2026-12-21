@@ -1,0 +1,10 @@
+invoice_number,supplier,po_number,amount,currency
+INV-1001,Birkenfeld Office Supplies,PO-2001,120.00,EUR
+INV-1002,Nordlicht Printing,PO-2002,480.50,EUR
+INV-1003,Rheinblick Catering,PO-2003,1275.00,EUR
+inv 1001,Birkenfeld Office Supplies,PO-2001,120.00,EUR
+INV-1005,Kiesel IT Hardware,PO-2999,2399.90,EUR
+INV-1006,Lindenhof Cleaning,PO-2005,"310,00",EUR
+INV-1007,Lindenhof Cleaning,PO-2005,310.00,EUR
+INV-1008,Harbour Lane Design,PO-2006,900.00,USD
+INV-1009,Tannenburg Tools,PO-2007,75.25,EUR
