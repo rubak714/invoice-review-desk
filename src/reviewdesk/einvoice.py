@@ -16,6 +16,9 @@ from dataclasses import dataclass
 from reviewdesk.models import MAX_CELL, FileProblem, Invoice, reference_key
 from reviewdesk.money import CURRENCIES, parse_plain_amount
 
+# Rubaiya explains: Here the invoice is not a table but a set of boxes inside boxes, and each
+# box has a name on it. There are two ways to pack these boxes. The map below says in which box
+# to look.
 UBL = "{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice"
 UBL_CREDIT = "{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote"
 CII = "{urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100}CrossIndustryInvoice"
@@ -65,6 +68,9 @@ PLACES = {
 }
 
 
+# Rubaiya explains: A bad letter can be a trick: one small word that says "copy me a million
+# times" until the computer falls over. An honest invoice never needs this trick, so we send
+# such a letter back.
 class _NoDoctype(ET.TreeBuilder):
     """Refuse a DOCTYPE. Invoices do not need one, and attackers use it to exhaust the memory."""
 
