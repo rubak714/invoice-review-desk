@@ -1,5 +1,6 @@
 # Tests written by Claude (AI). Idea and direction: Rubaiya.
 from decimal import Decimal
+from importlib.resources import files
 
 import pytest
 
@@ -91,3 +92,9 @@ def test_unreadable_order_rows_are_reported():
 def test_an_unusable_file_is_refused_with_a_reason(data, reason):
     with pytest.raises(FileProblem, match=reason):
         read_invoices(data)
+
+
+def test_an_xml_invoice_takes_the_same_door():
+    data = (files("reviewdesk") / "sample_data" / "einvoice_ubl.xml").read_bytes()
+    invoices, issues = read_invoices(data)
+    assert ([invoice.number for invoice in invoices], issues) == (["INV-4001"], [])

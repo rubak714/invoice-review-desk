@@ -11,9 +11,9 @@ The ones that do not match wait here, with the reason, until somebody decides.</
     <h2>Check your files</h2>
     <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
       <input type="hidden" name="form_token" value="{{ form_token() }}">
-      <label for="invoices">Invoices (CSV)</label>
-      <input id="invoices" type="file" name="invoices" accept=".csv,text/csv" required>
-      <p class="hint">Columns: {{ invoice_columns | join(', ') }}</p>
+      <label for="invoices">Invoices (CSV, or one e-invoice as XML)</label>
+      <input id="invoices" type="file" name="invoices" accept=".csv,.xml,text/csv,text/xml" required>
+      <p class="hint">Columns for CSV: {{ invoice_columns | join(', ') }}</p>
       <label for="orders">Purchase orders (CSV)</label>
       <input id="orders" type="file" name="orders" accept=".csv,text/csv" required>
       <p class="hint">Columns: {{ order_columns | join(', ') }}</p>

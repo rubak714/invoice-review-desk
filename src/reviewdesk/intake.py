@@ -1,5 +1,5 @@
 # Code written by Claude (AI). Idea and direction: Rubaiya.
-"""Read the two CSV files and keep a record of every row that could not be read.
+"""Read the two files and keep a record of every row that could not be read.
 
 Two kinds of trouble are treated differently on purpose:
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import io
 
+from reviewdesk.einvoice import looks_like_xml, read_xml_invoice
 from reviewdesk.models import MAX_CELL, FileProblem, Invoice, Order, RowIssue, reference_key
 from reviewdesk.money import CURRENCIES, parse_amount
 
@@ -25,6 +26,8 @@ MAX_ROWS = 1000
 
 def read_invoices(data: bytes) -> tuple[list[Invoice], list[RowIssue]]:
     """Every readable invoice, plus an issue for every row that was not readable."""
+    if looks_like_xml(data):
+        return [read_xml_invoice(data)], []
     invoices, issues = [], []
     for line, cells, problem in _rows(data, INVOICE_COLUMNS, "invoice file"):
         try:
