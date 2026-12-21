@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Open cases{% endblock %}
+{% block content %}
+<h1>{{ 'Open cases' if invoices else 'No open cases' }}</h1>
+{% if invoices %}
+<p class="lead">From every upload, oldest first.</p>
+<div class="scroll">
+<table class="results">
+  <thead><tr><th>Upload</th><th>Invoice</th><th>Supplier</th><th class="number">Amount</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for invoice in invoices %}
+    <tr>
+      <td><a href="{{ url_for('show_batch', batch_id=invoice.batch_id) }}">Upload {{ invoice.batch_id }}</a></td>
+      <td><a href="{{ url_for('show_invoice', invoice_id=invoice.id) }}">{{ invoice.number }}</a></td>
+      <td>{{ invoice.supplier }}</td>
+      <td class="number">{{ invoice.cents | money(invoice.currency) }}</td>
+      <td class="why">{{ invoice.reasons }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Everything is decided. <a href="{{ url_for('home') }}">Upload new invoices</a></p>
+{% endif %}
+{% endblock %}

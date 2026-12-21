@@ -120,3 +120,11 @@ def test_unknown_pages_are_a_404(browser):
 def test_health(browser):
     assert browser.get("/health").json == {"status": "ok"}
     assert "No decisions yet" in text(browser.get("/history"))
+
+
+def test_the_open_cases_page_empties_as_decisions_are_made(browser):
+    assert "No open cases" in text(browser.get("/waiting"))
+    browser.upload(HEADER + b"A-1,Acme,PO-1,120.00,EUR\n", ORDERS)
+    assert "20.00 EUR above the order" in text(browser.get("/waiting"))
+    browser.post("/invoices/1/decision", verdict="approved", reviewer="Mina", comment="Agreed")
+    assert "No open cases" in text(browser.get("/waiting"))

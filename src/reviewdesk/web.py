@@ -59,6 +59,7 @@ def create_app(database: str | None = None) -> Flask:
     app.get("/uploads/<int:batch_id>")(show_batch)
     app.get("/invoices/<int:invoice_id>")(show_invoice)
     app.post("/invoices/<int:invoice_id>/decision")(record_decision)
+    app.get("/waiting")(waiting)
     app.get("/history")(history)
     app.get("/history.csv")(history_csv)
     app.get("/samples/<name>")(sample_file)
@@ -147,6 +148,11 @@ def record_decision(invoice_id: int):
     except store.NotReviewable as error:
         return show_invoice(invoice_id, str(error), 409)
     return redirect(url_for("show_invoice", invoice_id=invoice_id))
+
+
+def waiting():
+    """Everything that still needs a person."""
+    return render_template("waiting.html", invoices=store.list_waiting(_database()))
 
 
 def history():
