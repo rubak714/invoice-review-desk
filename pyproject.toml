@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoice-review-desk"
+version = "0.1.0"
+description = "Check invoices against purchase orders and send every exception to a human reviewer."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "rubaiya", email = "101013219+rubak714@users.noreply.github.com" }]
+requires-python = ">=3.10"
+dependencies = ["Flask>=3.1,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+
+[project.scripts]
+review-desk = "reviewdesk.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/rubak714/invoice-review-desk"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+reviewdesk = ["schema.sql", "templates/*.html", "static/*", "sample_data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
