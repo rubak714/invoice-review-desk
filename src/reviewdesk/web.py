@@ -104,13 +104,19 @@ def show_batch(batch_id: int):
         abort(404)
     invoices = store.list_invoices(_database(), batch_id)
     counts = {status: 0 for status in ("waiting", "matched", "approved", "rejected")}
+    open_cents: dict[str, int] = {}
     for invoice in invoices:
         counts[invoice["status"]] += 1
+        if invoice["status"] == "waiting":
+            # One sum per currency. Adding euros and dollars would give a number of nothing.
+            currency = invoice["currency"]
+            open_cents[currency] = open_cents.get(currency, 0) + invoice["cents"]
     return render_template(
         "batch.html",
         batch=batch,
         invoices=invoices,
         counts=counts,
+        open_cents=open_cents,
         findings=store.list_findings(_database(), batch_id),
         issues=store.list_row_issues(_database(), batch_id),
     )

@@ -12,6 +12,9 @@
   <li><b>{{ counts.rejected }}</b> rejected</li>
   <li><b>{{ issues | length }}</b> {{ 'row' if issues | length == 1 else 'rows' }} not read</li>
 </ul>
+{% if open_cents %}
+<p>Waiting in total: {% for currency, cents in open_cents.items() %}<b>{{ cents | money(currency) }}</b>{{ ' and ' if not loop.last }}{% endfor %}</p>
+{% endif %}
 
 {% if issues %}
 <section class="sheet unread">

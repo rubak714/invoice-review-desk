@@ -143,3 +143,8 @@ def test_the_reviewer_types_the_name_only_once(browser):
     browser.upload(HEADER + rows, ORDERS)
     browser.post("/invoices/1/decision", verdict="rejected", reviewer="Mina", comment="No")
     assert 'value="Mina"' in text(browser.get("/invoices/2"))
+
+
+def test_the_waiting_total_keeps_currencies_apart(browser):
+    page = text(browser.post("/uploads/sample/mixed"))
+    assert "Waiting in total: <b>4,180.15 EUR</b> and <b>900.00 USD</b>" in page
