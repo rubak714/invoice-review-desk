@@ -1,22 +1,64 @@
 # Code written by Claude (AI). Idea and direction: Rubaiya.
-"""Start the app on this computer with the command review-desk."""
+"""The review-desk command: start the app, or check two files without the browser."""
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
+from pathlib import Path
 
+from reviewdesk.intake import FileProblem, read_invoices, read_orders
+from reviewdesk.money import show
+from reviewdesk.rules import TITLES, check_batch
 from reviewdesk.web import create_app
 
 
-def main() -> None:
-    """Read the options and start the local server."""
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Read the options and do one of the two jobs."""
     parser = argparse.ArgumentParser(prog="review-desk", description="Start Invoice Review Desk.")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--db", help="database file (default: review_desk.sqlite3 in this folder)")
-    options = parser.parse_args()
+    commands = parser.add_subparsers(dest="command")
+    check = commands.add_parser("check", help="check two files in the terminal, save nothing")
+    check.add_argument("invoices", type=Path)
+    check.add_argument("orders", type=Path)
+    options = parser.parse_args(arguments)
+
+    if options.command == "check":
+        return check_files(options.invoices, options.orders)
     # 127.0.0.1 means only this computer can open it. There is no login, so that matters.
     create_app(options.db).run(host="127.0.0.1", port=options.port)
+    return 0
+
+
+def check_files(invoice_file: Path, order_file: Path) -> int:
+    """Print the results. Returns 0 if all is fine, 1 if a person is needed, 2 for a bad file.
+
+    The numbers let a script react, for example to send a message only when there is work.
+    """
+    try:
+        invoices, invoice_issues = read_invoices(invoice_file.read_bytes())
+        orders, order_issues = read_orders(order_file.read_bytes())
+    except (FileProblem, OSError) as error:
+        print(f"Cannot check: {error}")
+        return 2
+
+    results = check_batch(invoices, orders)
+    waiting = [result for result in results if result.findings]
+    for result in waiting:
+        invoice = result.invoice
+        print(f"{invoice.number}  {invoice.supplier}  {show(invoice.amount, invoice.currency)}")
+        for finding in result.findings:
+            print(f"    {TITLES[finding.code]}. {finding.message}")
+    issues = invoice_issues + order_issues
+    for issue in issues:
+        print(f"{issue.file} line {issue.line} could not be read: {issue.message}")
+    print(
+        f"{len(results) - len(waiting)} matched, {len(waiting)} need a person, "
+        f"{len(issues)} rows not read"
+    )
+    return 1 if waiting or issues else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
