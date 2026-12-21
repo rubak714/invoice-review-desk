@@ -19,11 +19,15 @@ from reviewdesk.einvoice import looks_like_xml, read_xml_invoice
 from reviewdesk.models import MAX_CELL, FileProblem, Invoice, Order, RowIssue, reference_key
 from reviewdesk.money import CURRENCIES, parse_amount
 
+# Rubaiya explains: This file is the person at the front door. It opens every letter, reads it
+# slowly, and says out loud when it cannot read something.
 INVOICE_COLUMNS = ("invoice_number", "supplier", "po_number", "amount", "currency")
 ORDER_COLUMNS = ("po_number", "supplier", "amount", "currency")
 MAX_ROWS = 1000
 
 
+# Rubaiya explains: Two lists come back: the letters that could be read, and the letters that
+# could not. If the second list did not exist, a letter could get lost and nobody would know.
 def read_invoices(data: bytes) -> tuple[list[Invoice], list[RowIssue]]:
     """Every readable invoice, plus an issue for every row that was not readable."""
     if looks_like_xml(data):
@@ -90,6 +94,8 @@ def _rows(data: bytes, columns: tuple[str, ...], label: str):
     """Yield (line number, cells, problem) for each row. Problem is None when the shape is fine."""
     text = _decode(data, label)
     first_line = text.split("\n", 1)[0]
+    # Rubaiya explains: CSV is a table made of plain text. Something has to stand between the cells.
+    # Some people use a comma, some a semicolon, so we look which one is there more often.
     # German Excel saves CSV with semicolons, because the comma is already used for cents.
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True)
