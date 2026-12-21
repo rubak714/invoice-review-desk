@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_stamp.html" import stamp %}
+{% block title %}Invoice {{ invoice.number }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('show_batch', batch_id=invoice.batch_id) }}">Back to upload {{ invoice.batch_id }}</a></p>
+<div class="title-row"><h1>Invoice {{ invoice.number }}</h1>{{ stamp(invoice.status) }}</div>
+
+{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+
+<div class="columns">
+  <section class="sheet slip">
+    <h2>The invoice says</h2>
+    <dl>
+      <div class="{{ 'differs' if 'SUPPLIER_MISMATCH' in codes }}"><dt>Supplier</dt><dd>{{ invoice.supplier }}</dd></div>
+      <div class="{{ 'differs' if 'UNKNOWN_ORDER' in codes }}"><dt>Order</dt><dd>{{ invoice.po_number or 'none' }}</dd></div>
+      <div class="{{ 'differs' if 'AMOUNT_MISMATCH' in codes or 'CURRENCY_MISMATCH' in codes }}"><dt>Amount</dt><dd>{{ invoice.cents | money(invoice.currency) }}</dd></div>
+    </dl>
+  </section>
+  <section class="sheet slip">
+    <h2>The order says</h2>
+    {% if invoice.order_cents is not none %}
+    <dl>
+      <div class="{{ 'differs' if 'SUPPLIER_MISMATCH' in codes }}"><dt>Supplier</dt><dd>{{ invoice.order_supplier }}</dd></div>
+      <div><dt>Order</dt><dd>{{ invoice.po_number }}</dd></div>
+      <div class="{{ 'differs' if 'AMOUNT_MISMATCH' in codes or 'CURRENCY_MISMATCH' in codes }}"><dt>Amount</dt><dd>{{ invoice.order_cents | money(invoice.order_currency) }}</dd></div>
+    </dl>
+    {% else %}
+    <p>There is no order to compare with.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if findings %}
+<h2>Why this needs a person</h2>
+<ul class="reasons">
+{% for finding in findings %}
+  <li><b>{{ titles[finding.code] }}.</b> {{ finding.message }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% if invoice.status == 'waiting' %}
+<section class="sheet">
+  <h2>Your decision</h2>
+  <p>It is saved in the history and cannot be changed later. No money moves.</p>
+  <form method="post" action="{{ url_for('record_decision', invoice_id=invoice.id) }}">
+    <input type="hidden" name="form_token" value="{{ form_token() }}">
+    <label for="reviewer">Your name</label>
+    <input id="reviewer" name="reviewer" maxlength="80" required value="{{ request.form.get('reviewer', '') }}">
+    <label for="comment">Why did you decide this?</label>
+    <textarea id="comment" name="comment" rows="3" maxlength="500" required>{{ request.form.get('comment', '') }}</textarea>
+    <div class="actions">
+      <button class="approve" name="verdict" value="approved">Approve</button>
+      <button class="reject" name="verdict" value="rejected">Reject</button>
+    </div>
+  </form>
+</section>
+{% elif invoice.verdict %}
+<section class="sheet">
+  <h2>{{ invoice.verdict | capitalize }} by {{ invoice.reviewer }}</h2>
+  <blockquote>{{ invoice.comment }}</blockquote>
+  <p class="hint">{{ invoice.decided_at }}</p>
+</section>
+{% else %}
+<p>Supplier, currency and amount agree with the order. Nobody has to decide anything here.</p>
+{% endif %}
+{% endblock %}
