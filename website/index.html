@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play with Invoice Review Desk</title>
+  <meta name="description" content="Write an invoice, try to trick the checker, and decide what happens. Real Python code, running in your browser.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="play.css">
+  <script type="module" src="play.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <span class="brand">Invoice Review Desk</span>
+  <nav><a href="https://github.com/rubak714/invoice-review-desk">Code on GitHub</a></nav>
+</header>
+<main id="content">
+  <h1>Try to trick the invoice checker</h1>
+  <p class="lead">Imagine you run a school shop. You ordered three things, and the orders hang on the
+  wall. Now companies send you bills, which are called invoices. Is every bill right? The computer
+  checks. If something is strange, <b>you</b> decide.</p>
+
+  <h2>The wall: what we ordered</h2>
+  <ul id="orders" class="wall" aria-live="polite"><li class="note">Hanging up the orders...</li></ul>
+
+  <div class="columns desk">
+    <section class="sheet">
+      <h2>1. Write an invoice</h2>
+      <p>Take a ready one, then change anything you like:</p>
+      <div id="tricks" class="tricks"></div>
+      <form id="invoice">
+        <label for="supplier">Who sends it?</label>
+        <input id="supplier" name="supplier" maxlength="120" autocomplete="off">
+        <div class="pair">
+          <div><label for="invoice_number">Invoice number</label>
+            <input id="invoice_number" name="invoice_number" maxlength="120" autocomplete="off"></div>
+          <div><label for="po_number">For which order?</label>
+            <input id="po_number" name="po_number" maxlength="120" autocomplete="off"></div>
+        </div>
+        <div class="pair">
+          <div><label for="amount">How much?</label>
+            <input id="amount" name="amount" maxlength="40" autocomplete="off"></div>
+          <div><label for="currency">Which money?</label>
+            <select id="currency" name="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div>
+        </div>
+        <button id="check" class="primary" disabled>Waking up Python...</button>
+      </form>
+    </section>
+
+    <section class="sheet">
+      <h2>2. Watch the computer think</h2>
+      <ol id="steps" class="steps"><li class="empty">It asks seven small questions, one after the other. Press the button to see them.</li></ol>
+      <div id="verdict" role="status"></div>
+      <form id="decision" hidden>
+        <h2>3. Your turn</h2>
+        <p>The computer found the problem, but it cannot know the whole story. You can.</p>
+        <label for="reason">Why do you decide this?</label>
+        <input id="reason" maxlength="200" required autocomplete="off" placeholder="We agreed on the phone">
+        <div class="actions">
+          <button class="approve" value="approved">Approve</button>
+          <button class="reject" value="rejected">Reject</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <h2>Your pile</h2>
+  <p id="score">Nothing here yet. The computer remembers every invoice in this pile, so try to send one twice.</p>
+  <ol id="pile" class="pile"></ol>
+  <button id="again" type="button" hidden>Empty the pile and start again</button>
+
+  <h2>What is really happening here?</h2>
+  <p>The questions are answered by the same Python files as in the real app. They run inside your
+  browser. What you type stays on your device, and it is gone when you close the page.</p>
+</main>
+<footer>A portfolio project by Rubaiya Kabir Pranti. Idea and direction by Rubaiya, code
+written by Claude, an AI assistant. The companies are invented, and no money moves.</footer>
+</body>
+</html>
