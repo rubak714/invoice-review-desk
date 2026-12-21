@@ -1,3 +1,5 @@
+# Rubaiya explains: Every time something changes, a computer at GitHub runs all tests again. It
+# is the friend who checks your homework every single day.
 name: CI
 
 on:
