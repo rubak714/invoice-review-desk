@@ -3,7 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from reviewdesk.intake import MAX_ROWS, FileProblem, read_invoices, read_orders
+from reviewdesk.intake import MAX_ROWS, read_invoices, read_orders
+from reviewdesk.models import FileProblem
 
 HEADER = "invoice_number,supplier,po_number,amount,currency\n"
 ORDERS = "po_number,supplier,amount,currency\n"

@@ -23,7 +23,8 @@ from flask import (
 )
 
 from reviewdesk import store
-from reviewdesk.intake import INVOICE_COLUMNS, ORDER_COLUMNS, FileProblem
+from reviewdesk.intake import INVOICE_COLUMNS, ORDER_COLUMNS
+from reviewdesk.models import FileProblem
 from reviewdesk.money import from_cents, show
 from reviewdesk.rules import TITLES
 

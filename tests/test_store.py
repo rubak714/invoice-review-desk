@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 from reviewdesk import store
-from reviewdesk.intake import FileProblem
+from reviewdesk.models import FileProblem
 
 ORDERS = b"po_number,supplier,amount,currency\nPO-1,Acme,100.10,EUR\n"
 INVOICES = b"invoice_number,supplier,po_number,amount,currency\nA-1,Acme,PO-1,%s,EUR\n"

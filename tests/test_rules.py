@@ -1,7 +1,7 @@
 # Tests written by Claude (AI). Idea and direction: Rubaiya.
 from decimal import Decimal
 
-from reviewdesk.intake import Invoice, Order
+from reviewdesk.models import Invoice, Order
 from reviewdesk.rules import SeenInvoice, check_batch
 
 ORDERS = {

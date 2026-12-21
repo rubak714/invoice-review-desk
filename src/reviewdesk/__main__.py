@@ -8,7 +8,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
-from reviewdesk.intake import FileProblem, read_invoices, read_orders
+from reviewdesk.intake import read_invoices, read_orders
+from reviewdesk.models import FileProblem
 from reviewdesk.money import show
 from reviewdesk.rules import TITLES, check_batch
 from reviewdesk.web import create_app

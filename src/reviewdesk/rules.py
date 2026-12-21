@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from reviewdesk.intake import Invoice, Order, name_key, reference_key
+from reviewdesk.models import Invoice, Order, name_key, reference_key
 from reviewdesk.money import show
 
 TITLES = {
