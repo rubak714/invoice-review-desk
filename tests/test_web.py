@@ -4,6 +4,8 @@
 import csv
 import io
 
+# Rubaiya explains: These tests press buttons and read pages, like you would do it. They are
+# only much faster, and they never get bored.
 HEADER = b"invoice_number,supplier,po_number,amount,currency\n"
 ORDERS = b"po_number,supplier,amount,currency\nPO-1,Acme,100.00,EUR\n"
 
