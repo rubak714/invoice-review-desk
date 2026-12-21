@@ -179,6 +179,24 @@ def list_row_issues(connection: sqlite3.Connection, batch_id: int) -> list[sqlit
     ).fetchall()
 
 
+def count_statuses(connection: sqlite3.Connection) -> dict[str, int]:
+    """How many invoices ended up where, over all uploads."""
+    counts = {status: 0 for status in ("matched", "waiting", "approved", "rejected")}
+    counts.update(
+        connection.execute(
+            f"SELECT status, count(*) FROM ({INVOICE_QUERY}) GROUP BY status"
+        ).fetchall()
+    )
+    return counts
+
+
+def count_reasons(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+    """How often each check found something, most frequent first."""
+    return connection.execute(
+        "SELECT code, count(*) AS times FROM findings GROUP BY code ORDER BY times DESC, code"
+    ).fetchall()
+
+
 def list_decisions(connection: sqlite3.Connection) -> list[sqlite3.Row]:
     """The audit history, newest first, with the findings the reviewer saw."""
     return connection.execute(

@@ -89,3 +89,20 @@ def test_open_cases_from_all_uploads_oldest_first(database):
     assert [row["id"] for row in store.list_waiting(database)] == [first["id"], second["id"]]
     store.decide(database, first["id"], "rejected", "Mina", "Wrong amount")
     assert [row["id"] for row in store.list_waiting(database)] == [second["id"]]
+
+
+def test_the_counts_for_the_overview(database):
+    row = save(database, b"200.00")
+    save(database)
+    store.decide(database, row["id"], "rejected", "Mina", "Wrong amount")
+    save(database, b"100.10")
+    assert store.count_statuses(database) == {
+        "matched": 0,
+        "waiting": 2,
+        "approved": 0,
+        "rejected": 1,
+    }
+    assert [tuple(reason) for reason in store.count_reasons(database)] == [
+        ("DUPLICATE_INVOICE", 2),
+        ("AMOUNT_MISMATCH", 1),
+    ]
