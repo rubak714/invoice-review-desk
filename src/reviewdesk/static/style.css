@@ -51,6 +51,9 @@ button { padding: .6rem 1rem; font: inherit; font-weight: 600; text-align: left;
 button:hover { background: #e6edf6; }
 .primary { margin-top: 1.2rem; color: #fff; background: var(--ink); }
 .primary:hover { background: #2c4a73; }
+.next { display: inline-block; margin-top: 1rem; padding: .6rem 1rem; font-weight: 600; text-decoration: none;
+  color: #fff; background: var(--ink); border-radius: 3px; }
+.next:hover { background: #2c4a73; }
 .actions { display: flex; gap: .8rem; margin-top: 1rem; }
 .approve { color: #fff; background: var(--green); border-color: var(--green); }
 .approve:hover { background: #0f4a2d; }

@@ -127,6 +127,9 @@ def show_invoice(invoice_id: int, problem: str | None = None, status: int = 200)
         invoice=invoice,
         findings=findings,
         codes={finding["code"] for finding in findings},
+        next_case=next(
+            (row for row in store.list_waiting(_database()) if row["id"] != invoice_id), None
+        ),
         problem=problem,
     )
     return page, status

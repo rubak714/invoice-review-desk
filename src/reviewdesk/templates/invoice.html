@@ -61,6 +61,11 @@
   <blockquote>{{ invoice.comment }}</blockquote>
   <p class="hint">{{ invoice.decided_at }}</p>
 </section>
+{% if next_case %}
+<p><a class="next" href="{{ url_for('show_invoice', invoice_id=next_case.id) }}">Next open case: {{ next_case.number }}</a></p>
+{% else %}
+<p>That was the last open case.</p>
+{% endif %}
 {% else %}
 <p>Supplier, currency and amount agree with the order. Nobody has to decide anything here.</p>
 {% endif %}

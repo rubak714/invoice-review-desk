@@ -128,3 +128,11 @@ def test_the_open_cases_page_empties_as_decisions_are_made(browser):
     assert "20.00 EUR above the order" in text(browser.get("/waiting"))
     browser.post("/invoices/1/decision", verdict="approved", reviewer="Mina", comment="Agreed")
     assert "No open cases" in text(browser.get("/waiting"))
+
+
+def test_after_a_decision_the_next_open_case_is_one_click_away(browser):
+    rows = b"A-1,Acme,PO-1,120.00,EUR\nA-2,Acme,PO-9,5.00,EUR\n"
+    browser.upload(HEADER + rows, ORDERS)
+    decision = {"verdict": "rejected", "reviewer": "Mina", "comment": "No"}
+    assert "Next open case: A-2" in text(browser.post("/invoices/1/decision", **decision))
+    assert "last open case" in text(browser.post("/invoices/2/decision", **decision))
