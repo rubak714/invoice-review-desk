@@ -13,11 +13,15 @@ I would rather you hear this from me than guess it. Three were involved: me, Cha
 
 ## Who decided what
 
+The middle column is the record. The reasons on the right were drafted by Claude.
+
 | Decision | Whose | The reason behind it |
 |---|---|---|
 | Turn the invoice demo into a real workflow | **Me** | I wanted a stronger portfolio project that people can see as a Python and Flask workflow, and not only two buttons with fixed answers |
 | Say openly who did what | **Me** | If I hide this, why would you trust the rest? |
 | Many diagrams and very plain words | **Me** | You should not need a finance or a Python background to follow |
+| A website where you can play with it, without installing anything | **Me** | You should be able to try it in one minute |
+| Explain everything so that a ten year old understands it | **Me** | If it only makes sense to experts, it is not explained |
 | Upload CSV files, find missing orders, duplicates and wrong amounts | ChatGPT suggested, **I chose it** | These are the first things a person would check by hand |
 | A person approves or rejects, with a comment | ChatGPT suggested, **I chose it** | The tool can see that 25 EUR are extra. It cannot know if somebody agreed to it on the phone |
 | `Decimal` for money, SQLite for history, pytest for tests | ChatGPT suggested, **I chose it** | Exact amounts, a history that survives a restart, and proof that it works |
@@ -27,7 +31,15 @@ I would rather you hear this from me than guess it. Three were involved: me, Cha
 | Three more checks: supplier, currency, order already billed | Claude | An invoice can have the right amount and still be wrong |
 | Show rows that could not be read | Claude | An invoice that vanishes in silence is worse than an error |
 | Decisions cannot be edited or deleted | Claude | Otherwise the history proves nothing |
+| Suggest an order when only the number is wrong | Claude | Most unknown orders are typing mistakes |
+| Read e-invoices in XML | Claude | Invoices arrive in this format too, not only as tables |
+| Run the real Python code on the website | Claude | A second copy of the rules would drift away from the first |
 | The look: ledger paper and rubber stamps | Claude | It is a desk for invoices, so it looks like one |
+
+## About the notes in the code
+
+The comments that start with "Rubaiya explains" are there because I asked for a project that talks
+to its reader in simple words. Claude drafted them in my tone, like the other texts.
 
 ## What is not claimed
 
