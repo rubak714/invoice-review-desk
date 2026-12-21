@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Which invoices need a person today?</h1>
+<p class="lead">Upload the invoices and the purchase orders. The ones that match are done.
+The ones that do not match wait here, with the reason, until somebody decides.</p>
+
+{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+
+<div class="columns">
+  <section class="sheet">
+    <h2>Check your files</h2>
+    <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <label for="invoices">Invoices (CSV)</label>
+      <input id="invoices" type="file" name="invoices" accept=".csv,text/csv" required>
+      <p class="hint">Columns: {{ invoice_columns | join(', ') }}</p>
+      <label for="orders">Purchase orders (CSV)</label>
+      <input id="orders" type="file" name="orders" accept=".csv,text/csv" required>
+      <p class="hint">Columns: {{ order_columns | join(', ') }}</p>
+      <button class="primary">Check invoices</button>
+    </form>
+  </section>
+
+  <section class="sheet">
+    <h2>Or try the sample data</h2>
+    <p>All companies and amounts are invented.</p>
+    <form method="post" action="{{ url_for('upload_sample', name='mixed') }}">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <button>A normal day: 9 invoices, some with problems</button>
+    </form>
+    <form method="post" action="{{ url_for('upload_sample', name='broken') }}">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <button>A bad file: rows that cannot be read</button>
+    </form>
+    <p class="hint">Look inside:
+      <a href="{{ url_for('sample_file', name='invoices.csv') }}">invoices.csv</a>,
+      <a href="{{ url_for('sample_file', name='invoices_with_mistakes.csv') }}">invoices_with_mistakes.csv</a>,
+      <a href="{{ url_for('sample_file', name='purchase_orders.csv') }}">purchase_orders.csv</a></p>
+    <p class="hint">If you load the same sample twice, every invoice comes back as a possible
+      duplicate. That is the check doing its job.</p>
+  </section>
+</div>
+
+{% if batches %}
+<h2>Earlier uploads</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Upload</th><th>When</th><th>File</th><th class="number">Invoices</th><th class="number">Waiting</th></tr></thead>
+  <tbody>
+  {% for batch in batches %}
+    <tr>
+      <td><a href="{{ url_for('show_batch', batch_id=batch.id) }}">Upload {{ batch.id }}</a></td>
+      <td>{{ batch.created_at }}</td>
+      <td>{{ batch.invoice_file }}</td>
+      <td class="number">{{ batch.total }}</td>
+      <td class="number">{{ batch.waiting }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
