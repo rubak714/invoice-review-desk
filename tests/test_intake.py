@@ -1,4 +1,5 @@
 # Tests written by Claude (AI). Idea and direction: Rubaiya.
+import random
 from decimal import Decimal
 from importlib.resources import files
 
@@ -98,3 +99,20 @@ def test_an_xml_invoice_takes_the_same_door():
     data = (files("reviewdesk") / "sample_data" / "einvoice_ubl.xml").read_bytes()
     invoices, issues = read_invoices(data)
     assert ([invoice.number for invoice in invoices], issues) == (["INV-4001"], [])
+
+
+def test_damaged_files_never_crash_the_reader():
+    """Break a good file in random places. Every result must be rows or a clear FileProblem."""
+    dice = random.Random(2026)
+    folder = files("reviewdesk") / "sample_data"
+    for name in ("invoices.csv", "einvoice_ubl.xml"):
+        good = (folder / name).read_bytes()
+        for _ in range(500):
+            broken = bytearray(good)
+            for _ in range(dice.randint(1, 8)):
+                broken[dice.randrange(len(broken))] = dice.randrange(256)
+            try:
+                invoices, issues = read_invoices(bytes(broken))
+            except FileProblem:
+                continue
+            assert invoices or issues
