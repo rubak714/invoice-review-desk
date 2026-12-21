@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Invoice Review Desk{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('home') }}">Invoice Review Desk</a>
+  <nav>
+    <a href="{{ url_for('home') }}">Upload</a>
+    <a href="{{ url_for('history') }}">History</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+  A portfolio project by Rubaiya Kabir Pranti, with synthetic data. It runs on this computer
+  only and it never pays an invoice.
+</footer>
+</body>
+</html>

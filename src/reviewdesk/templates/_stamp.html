@@ -1,0 +1,4 @@
+{% macro stamp(status) %}
+  {%- set words = {'waiting': 'Needs review', 'matched': 'Matched', 'approved': 'Approved', 'rejected': 'Rejected'} -%}
+  <span class="stamp {{ status }}">{{ words[status] }}</span>
+{% endmacro %}
