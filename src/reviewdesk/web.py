@@ -69,6 +69,7 @@ def create_app(database: str | None = None) -> Flask:
     app.get("/samples/<name>")(sample_file)
     app.get("/api/uploads/<int:batch_id>")(batch_json)
     app.get("/health")(health)
+    app.register_error_handler(400, _expired_form)
     app.register_error_handler(404, _not_found)
     app.register_error_handler(413, _too_large)
     return app
@@ -312,7 +313,7 @@ def _check_form_token() -> None:
         if not expected or not secrets.compare_digest(
             expected.encode(), request.form.get("form_token", "").encode()
         ):
-            abort(400, "The form has expired. Please go back, reload the page and try again.")
+            abort(400)
 
 
 def _add_security_headers(response: Response) -> Response:
@@ -324,6 +325,11 @@ def _add_security_headers(response: Response) -> Response:
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     return response
+
+
+def _expired_form(_error):
+    text = "Nothing was saved. Please go back, reload the page and try again."
+    return render_template("message.html", title="This form has expired", text=text), 400
 
 
 def _not_found(_error):

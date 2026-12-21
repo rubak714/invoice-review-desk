@@ -88,6 +88,7 @@ def test_a_form_without_the_token_is_refused(browser):
         "/invoices/1/decision", data={"verdict": "approved", "reviewer": "X", "comment": "X"}
     )
     assert answer.status_code == 400
+    assert "Nothing was saved" in text(answer)
     assert "Needs review" in text(browser.get("/invoices/1"))
 
 
