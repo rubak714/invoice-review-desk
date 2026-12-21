@@ -16,6 +16,8 @@ from reviewdesk.models import FileProblem, Invoice
 from reviewdesk.money import show
 from reviewdesk.rules import Checked, SeenInvoice, check_batch
 
+# Rubaiya explains: These are the three notes on the wall of the website. You can write a letter
+# to the shop and try to trick it.
 ORDERS_CSV = """po_number,supplier,amount,currency
 PO-1,Pencil Palace,120.00,EUR
 PO-2,Pizza Corner Bonn,1250.00,EUR
@@ -47,6 +49,8 @@ def orders() -> str:
     )
 
 
+# Rubaiya explains: It asks one question after the other, so that you can watch it think. A
+# computer that only says "no" teaches you nothing.
 def play(request: str) -> str:
     """Check one typed invoice against the wall and against the pile of earlier ones."""
     asked = json.loads(request)
