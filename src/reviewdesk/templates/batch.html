@@ -6,10 +6,10 @@
 <p class="lead">Upload {{ batch.id }} from {{ batch.created_at }}: {{ batch.invoice_file }} checked against {{ batch.order_file }}.</p>
 
 <ul class="tally">
-  <li><b>{{ counts.matched }}</b> matched</li>
-  <li><b>{{ counts.waiting }}</b> waiting</li>
-  <li><b>{{ counts.approved }}</b> approved</li>
-  <li><b>{{ counts.rejected }}</b> rejected</li>
+  <li><b>{{ counts.matched }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='matched') }}">matched</a></li>
+  <li><b>{{ counts.waiting }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='waiting') }}">waiting</a></li>
+  <li><b>{{ counts.approved }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='approved') }}">approved</a></li>
+  <li><b>{{ counts.rejected }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='rejected') }}">rejected</a></li>
   <li><b>{{ issues | length }}</b> {{ 'row' if issues | length == 1 else 'rows' }} not read</li>
 </ul>
 {% if open_cents %}
@@ -28,6 +28,9 @@
 </section>
 {% endif %}
 
+{% if only %}
+<p>Showing only {{ only }} invoices. <a href="{{ url_for('show_batch', batch_id=batch.id) }}">Show all</a></p>
+{% endif %}
 {% if invoices %}
 <p><a href="{{ url_for('batch_csv', batch_id=batch.id) }}">Download the results as CSV</a></p>
 <div class="scroll">

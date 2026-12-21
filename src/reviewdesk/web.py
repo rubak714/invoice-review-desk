@@ -117,10 +117,14 @@ def show_batch(batch_id: int):
             # One sum per currency. Adding euros and dollars would give a number of nothing.
             currency = invoice["currency"]
             open_cents[currency] = open_cents.get(currency, 0) + invoice["cents"]
+    only = request.args.get("status", "")
+    if only not in counts:
+        only = ""
     return render_template(
         "batch.html",
         batch=batch,
-        invoices=invoices,
+        only=only,
+        invoices=[row for row in invoices if not only or row["status"] == only],
         counts=counts,
         open_cents=open_cents,
         findings=store.list_findings(_database(), batch_id),

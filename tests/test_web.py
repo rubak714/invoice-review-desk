@@ -187,3 +187,12 @@ def test_every_answer_tells_the_browser_to_run_no_scripts(browser):
 def test_the_menu_marks_the_page_you_are_on(browser):
     assert '<a href="/history" aria-current="page">' in text(browser.get("/history"))
     assert text(browser.get("/history")).count("aria-current") == 1
+
+
+def test_results_can_be_filtered_by_status(browser):
+    browser.post("/uploads/sample/mixed")
+    page = text(browser.get("/uploads/1?status=matched"))
+    assert "INV-1002" in page and "INV-1003" not in page
+    # The numbers at the top still describe the whole upload.
+    assert "6 invoices need a person" in page
+    assert "INV-1003" in text(browser.get("/uploads/1?status=nonsense"))
