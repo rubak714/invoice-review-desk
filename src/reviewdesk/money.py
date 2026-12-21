@@ -11,6 +11,9 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
+# Rubaiya explains: These are four shapes of numbers, like the holes in a shape sorting toy. A
+# price has to fit through one of the first three. If it only fits the fourth one, it has two
+# meanings.
 PLAIN = re.compile(r"[0-9]+(?:[.,][0-9]{1,2})?")
 GERMAN = re.compile(r"[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{1,2}")
 ENGLISH = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,2}")
@@ -21,6 +24,8 @@ CURRENCIES = ("EUR", "USD", "GBP", "CHF")
 LARGEST_AMOUNT = Decimal("10000000")
 
 
+# Rubaiya explains: Think of a friend who says "one point two three four". Is it a little more
+# than one, or more than a thousand? You would ask your friend. This function asks too.
 def parse_amount(text: str) -> Decimal:
     """Turn a written amount into an exact Decimal, or explain why it cannot be read."""
     raw = text.strip()
@@ -64,6 +69,8 @@ def _in_range(amount: Decimal) -> Decimal:
     return amount
 
 
+# Rubaiya explains: Here we count in cents, like counting coins. Coins are whole things, so
+# nothing gets lost on the way.
 def to_cents(amount: Decimal) -> int:
     """Whole cents for the database. SQLite has no exact decimal type, but integers are exact."""
     return int(amount * 100)
