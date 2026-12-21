@@ -18,7 +18,7 @@ from reviewdesk.rules import Checked, SeenInvoice, check_batch
 
 ORDERS_CSV = """po_number,supplier,amount,currency
 PO-1,Pencil Palace,120.00,EUR
-PO-2,Pizza Planet Bonn,1250.00,EUR
+PO-2,Pizza Corner Bonn,1250.00,EUR
 PO-3,Robot Repair Shop,75.50,EUR
 """
 
@@ -74,7 +74,13 @@ def play(request: str) -> str:
 
 def _answers(checked: Checked) -> list[dict[str, str]]:
     """Turn the findings into answers, one for each question."""
-    messages = {finding.code: finding.message for finding in checked.findings}
+    # The app talks about a file. On the website the orders hang on a wall.
+    messages = {
+        finding.code: finding.message.replace(
+            "has no usable row in the purchase order file", "does not hang on the wall"
+        )
+        for finding in checked.findings
+    }
     skipped = set()
     if "UNKNOWN_ORDER" in messages:
         skipped = {

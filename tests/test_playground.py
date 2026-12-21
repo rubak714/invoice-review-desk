@@ -68,3 +68,8 @@ def test_an_unreadable_amount_stops_at_the_first_question(amount):
 
 def test_an_empty_form_does_not_crash():
     assert play(**dict.fromkeys(GOOD, ""))["result"] == "unreadable"
+
+
+def test_an_unknown_order_is_explained_with_the_wall():
+    answer = play(po_number="PO-9")["steps"][1]["answer"]
+    assert answer == "Order PO-9 does not hang on the wall. Same supplier and amount: PO-1."
