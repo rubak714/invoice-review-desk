@@ -1,4 +1,5 @@
 # Tests written by Claude (AI). Idea and direction: Rubaiya.
+import random
 from decimal import Decimal
 
 import pytest
@@ -56,3 +57,13 @@ def test_xml_amounts_are_strict_but_never_ambiguous():
     for text in ("1.234", "1,50", "-5.00", "0.00", "", "1e3", "99999999"):
         with pytest.raises(ValueError):
             parse_plain_amount(text)
+
+
+def test_every_amount_survives_german_and_english_writing():
+    """Thousands of amounts, written both ways and read back. The seed keeps the run repeatable."""
+    dice = random.Random(2026)
+    for _ in range(5000):
+        amount = from_cents(dice.randint(1, 1_000_000_000))
+        english = f"{amount:,.2f}"
+        german = english.translate(str.maketrans(",.", ".,"))
+        assert parse_amount(english) == parse_amount(german) == amount
