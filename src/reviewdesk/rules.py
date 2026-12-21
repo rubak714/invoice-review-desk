@@ -86,7 +86,7 @@ def check_batch(
                     f"Order {order.po_number} was already billed by invoice {billed[order_key]}.",
                 )
             )
-        findings.extend(_compare(invoice, order))
+        findings.extend(_compare(invoice, order, orders))
 
         results.append(Checked(invoice, order, tuple(findings)))
         where = f"this upload, line {invoice.line}"
@@ -100,15 +100,31 @@ def _identity(supplier: str, number: str) -> tuple[str, str]:
     return name_key(supplier), reference_key(number)
 
 
-def _compare(invoice: Invoice, order: Order | None) -> list[Finding]:
+def _suggestion(invoice: Invoice, orders: Mapping[str, Order]) -> str:
+    """Name the orders that would fit, because most unknown orders are only typing mistakes.
+
+    It stays a suggestion. Picking the order for the person would hide the mistake.
+    """
+    fits = [
+        order.po_number
+        for order in orders.values()
+        if name_key(order.supplier) == name_key(invoice.supplier)
+        and (order.amount, order.currency) == (invoice.amount, invoice.currency)
+    ]
+    return f" Same supplier and amount: {', '.join(fits[:3])}." if fits else ""
+
+
+def _compare(invoice: Invoice, order: Order | None, orders: Mapping[str, Order]) -> list[Finding]:
     """Compare one invoice with its order, field by field."""
     if not invoice.po_number:
-        return [Finding("UNKNOWN_ORDER", "The invoice does not name a purchase order.")]
+        text = "The invoice does not name a purchase order."
+        return [Finding("UNKNOWN_ORDER", text + _suggestion(invoice, orders))]
     if order is None:
         return [
             Finding(
                 "UNKNOWN_ORDER",
-                f"Order {invoice.po_number} has no usable row in the purchase order file.",
+                f"Order {invoice.po_number} has no usable row in the purchase order file."
+                + _suggestion(invoice, orders),
             )
         ]
 

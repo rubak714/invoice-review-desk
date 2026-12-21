@@ -87,3 +87,14 @@ def test_a_rejected_invoice_leaves_room_for_a_corrected_one():
     # The same number again still goes to a person, with the earlier rejection in the message.
     result = check_batch([invoice()], ORDERS, [old])[0]
     assert "rejected there" in result.findings[0].message
+
+
+def test_an_unknown_order_comes_with_a_suggestion_when_one_fits():
+    result = check_batch([invoice(po="PO-7")], ORDERS)[0]
+    assert result.order is None
+    assert "Same supplier and amount: PO-1." in result.findings[0].message
+
+
+def test_no_suggestion_when_the_amount_or_the_supplier_is_different():
+    for odd in (invoice(po="", amount="99.00"), invoice(po="", supplier="Birch")):
+        assert "Same supplier" not in check_batch([odd], ORDERS)[0].findings[0].message
