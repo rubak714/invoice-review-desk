@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_stamp.html" import stamp %}
+{% block title %}Upload {{ batch.id }}{% endblock %}
+{% block content %}
+<h1>{% if counts.waiting == 1 %}1 invoice needs a person{% elif counts.waiting %}{{ counts.waiting }} invoices need a person{% elif issues %}{{ issues | length }} {{ 'row' if issues | length == 1 else 'rows' }} could not be read{% else %}Nothing is waiting{% endif %}</h1>
+<p class="lead">Upload {{ batch.id }} from {{ batch.created_at }}: {{ batch.invoice_file }} checked against {{ batch.order_file }}.</p>
+
+<ul class="tally">
+  <li><b>{{ counts.matched }}</b> matched</li>
+  <li><b>{{ counts.waiting }}</b> waiting</li>
+  <li><b>{{ counts.approved }}</b> approved</li>
+  <li><b>{{ counts.rejected }}</b> rejected</li>
+  <li><b>{{ issues | length }}</b> {{ 'row' if issues | length == 1 else 'rows' }} not read</li>
+</ul>
+
+{% if issues %}
+<section class="sheet unread">
+  <h2>These rows could not be read</h2>
+  <p>They were not checked. Please correct them in the file and upload the corrected rows.</p>
+  <ul>
+  {% for issue in issues %}
+    <li><b>{{ batch.invoice_file if issue.file == 'invoices' else batch.order_file }}, line {{ issue.line }}:</b> {{ issue.message }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if invoices %}
+<div class="scroll">
+<table class="results">
+  <thead><tr><th>Status</th><th>Invoice</th><th>Supplier</th><th>Order</th><th class="number">Amount</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for invoice in invoices %}
+    <tr>
+      <td>{{ stamp(invoice.status) }}</td>
+      <td><a href="{{ url_for('show_invoice', invoice_id=invoice.id) }}">{{ invoice.number }}</a></td>
+      <td>{{ invoice.supplier }}</td>
+      <td class="reference">{{ invoice.po_number or 'none' }}</td>
+      <td class="number">{{ invoice.cents | money(invoice.currency) }}</td>
+      <td class="why">
+      {% for finding in findings.get(invoice.id, []) %}
+        <p><b>{{ titles[finding.code] }}.</b> {{ finding.message }}</p>
+      {% else %}
+        <p>Supplier, currency and amount agree with the order.</p>
+      {% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
