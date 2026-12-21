@@ -6,6 +6,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
+MAX_CELL = 120
+
 
 class FileProblem(ValueError):
     """The file as a whole cannot be used. The message is written for the person uploading."""

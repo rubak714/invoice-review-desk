@@ -15,13 +15,12 @@ from __future__ import annotations
 import csv
 import io
 
-from reviewdesk.models import FileProblem, Invoice, Order, RowIssue, reference_key
+from reviewdesk.models import MAX_CELL, FileProblem, Invoice, Order, RowIssue, reference_key
 from reviewdesk.money import CURRENCIES, parse_amount
 
 INVOICE_COLUMNS = ("invoice_number", "supplier", "po_number", "amount", "currency")
 ORDER_COLUMNS = ("po_number", "supplier", "amount", "currency")
 MAX_ROWS = 1000
-MAX_CELL = 120
 
 
 def read_invoices(data: bytes) -> tuple[list[Invoice], list[RowIssue]]:

@@ -25,7 +25,7 @@ Homepage = "https://github.com/rubak714/invoice-review-desk"
 where = ["src"]
 
 [tool.setuptools.package-data]
-reviewdesk = ["schema.sql", "templates/*.html", "static/*", "sample_data/*.csv"]
+reviewdesk = ["schema.sql", "templates/*.html", "static/*", "sample_data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
