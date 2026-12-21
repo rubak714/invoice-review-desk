@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img" aria-label="Invoice Review Desk" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="640" height="150" rx="8" fill="#edf2ee"/>
+  <g stroke="#c6d3ca"><path d="M0 30H640M0 60H640M0 90H640M0 120H640"/></g>
+  <g transform="translate(34 22) rotate(-4 40 53)">
+    <rect width="80" height="106" fill="#fff" stroke="#1b2f4b" stroke-width="3"/>
+    <path d="M14 22H50M14 38H66M14 52H66" stroke="#8a99a9" stroke-width="4"/>
+    <path d="M14 82H34" stroke="#8a99a9" stroke-width="4"/><path d="M44 82H66" stroke="#1b2f4b" stroke-width="6"/>
+  </g>
+  <text x="150" y="82" font-size="44" font-weight="700" fill="#1b2f4b">Invoice Review Desk</text>
+  <text x="152" y="113" font-size="19" fill="#4d5f74">The easy ones pass. The odd ones get a person.</text>
+</svg>
