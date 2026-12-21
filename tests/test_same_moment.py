@@ -1,0 +1,40 @@
+# Tests written by Claude (AI). Idea and direction: Rubaiya.
+"""Two people at the same moment. These tests use real threads and a real database file."""
+
+import threading
+
+from reviewdesk import store
+
+ORDERS = b"po_number,supplier,amount,currency\nPO-1,Acme,100.00,EUR\n"
+INVOICES = b"invoice_number,supplier,po_number,amount,currency\nA-1,Acme,PO-1,%s,EUR\n"
+
+
+def together(path, job, count=8):
+    """Run the same job in several threads that all wait for one starting signal."""
+    start = threading.Barrier(count)
+    outcomes = []
+
+    def work(number):
+        connection = store.connect(path)
+        start.wait()
+        try:
+            outcomes.append(job(connection, number))
+        except store.NotReviewable:
+            outcomes.append("refused")
+        finally:
+            connection.close()
+
+    threads = [threading.Thread(target=work, args=(number,)) for number in range(count)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(outcomes) == count
+    return outcomes
+
+
+def test_the_same_invoice_uploaded_eight_times_at_once_passes_only_once(database, tmp_path):
+    path = str(tmp_path / "test.sqlite3")
+    together(path, lambda c, _: store.save_upload(c, "i", INVOICES % b"100.00", "o", ORDERS))
+    rows = [store.list_invoices(database, batch["id"])[0] for batch in store.list_batches(database)]
+    assert sorted(row["status"] for row in rows) == ["matched"] + ["waiting"] * 7
