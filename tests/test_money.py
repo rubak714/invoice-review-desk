@@ -7,6 +7,8 @@ import pytest
 from reviewdesk.money import from_cents, parse_amount, parse_plain_amount, show, to_cents
 
 
+# Rubaiya explains: Here the computer gets a lot of prices to read, easy ones and nasty ones.
+# The nasty ones are more useful.
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
