@@ -1,0 +1,256 @@
+# Code written by Claude (AI). Idea and direction: Rubaiya.
+"""The Flask pages. They collect input and show results. The decisions live in other files."""
+
+from __future__ import annotations
+
+import csv
+import io
+import os
+import secrets
+from importlib.resources import files
+
+from flask import (
+    Flask,
+    Response,
+    abort,
+    current_app,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+
+from reviewdesk import store
+from reviewdesk.intake import INVOICE_COLUMNS, ORDER_COLUMNS, FileProblem
+from reviewdesk.money import from_cents, show
+from reviewdesk.rules import TITLES
+
+SAMPLES = {
+    "mixed": ("invoices.csv", "purchase_orders.csv"),
+    "broken": ("invoices_with_mistakes.csv", "purchase_orders.csv"),
+}
+SAMPLE_FILES = {name for pair in SAMPLES.values() for name in pair}
+
+
+def create_app(database: str | None = None) -> Flask:
+    """Build the app. Tests pass their own database, so they never touch real decisions."""
+    app = Flask(__name__)
+    app.config.update(
+        DATABASE=database or os.environ.get("REVIEW_DESK_DB", "review_desk.sqlite3"),
+        # A random key signs the form tokens. Set the variable to keep it across restarts.
+        SECRET_KEY=os.environ.get("REVIEW_DESK_SECRET") or secrets.token_hex(32),
+        SESSION_COOKIE_SAMESITE="Lax",
+        MAX_CONTENT_LENGTH=1024 * 1024,
+    )
+    connection = store.connect(app.config["DATABASE"])
+    store.create_tables(connection)
+    connection.close()
+
+    app.teardown_appcontext(_close_database)
+    app.before_request(_check_form_token)
+    app.jinja_env.globals.update(form_token=_form_token, titles=TITLES)
+    app.jinja_env.filters["money"] = lambda cents, currency: show(from_cents(cents), currency)
+
+    app.get("/")(home)
+    app.post("/uploads")(upload)
+    app.post("/uploads/sample/<name>")(upload_sample)
+    app.get("/uploads/<int:batch_id>")(show_batch)
+    app.get("/invoices/<int:invoice_id>")(show_invoice)
+    app.post("/invoices/<int:invoice_id>/decision")(record_decision)
+    app.get("/history")(history)
+    app.get("/history.csv")(history_csv)
+    app.get("/samples/<name>")(sample_file)
+    app.get("/health")(health)
+    app.register_error_handler(404, _not_found)
+    app.register_error_handler(413, _too_large)
+    return app
+
+
+def home(problem: str | None = None, status: int = 200):
+    """The start page: upload two files, or try the sample data."""
+    page = render_template(
+        "home.html",
+        batches=store.list_batches(_database()),
+        problem=problem,
+        invoice_columns=INVOICE_COLUMNS,
+        order_columns=ORDER_COLUMNS,
+    )
+    return page, status
+
+
+def upload():
+    """Check two uploaded files and go to the results."""
+    invoices, orders = request.files.get("invoices"), request.files.get("orders")
+    if not (invoices and invoices.filename and orders and orders.filename):
+        return home("Please choose both files: the invoices and the purchase orders.", 400)
+    return _save(invoices.filename, invoices.read(), orders.filename, orders.read())
+
+
+def upload_sample(name: str):
+    """The same path as a real upload, with the synthetic files from this repository."""
+    if name not in SAMPLES:
+        abort(404)
+    invoices, orders = SAMPLES[name]
+    return _save(invoices, _read_sample(invoices), orders, _read_sample(orders))
+
+
+def show_batch(batch_id: int):
+    """The results of one upload."""
+    batch = store.get_batch(_database(), batch_id)
+    if batch is None:
+        abort(404)
+    invoices = store.list_invoices(_database(), batch_id)
+    counts = {status: 0 for status in ("waiting", "matched", "approved", "rejected")}
+    for invoice in invoices:
+        counts[invoice["status"]] += 1
+    return render_template(
+        "batch.html",
+        batch=batch,
+        invoices=invoices,
+        counts=counts,
+        findings=store.list_findings(_database(), batch_id),
+        issues=store.list_row_issues(_database(), batch_id),
+    )
+
+
+def show_invoice(invoice_id: int, problem: str | None = None, status: int = 200):
+    """One invoice next to its order, with the reasons and the decision form."""
+    invoice = store.get_invoice(_database(), invoice_id)
+    if invoice is None:
+        abort(404)
+    findings = store.list_findings(_database(), invoice["batch_id"]).get(invoice_id, [])
+    page = render_template(
+        "invoice.html",
+        invoice=invoice,
+        findings=findings,
+        codes={finding["code"] for finding in findings},
+        problem=problem,
+    )
+    return page, status
+
+
+def record_decision(invoice_id: int):
+    """Save approve or reject, with a name and a reason."""
+    form = request.form
+    try:
+        store.decide(
+            _database(),
+            invoice_id,
+            form.get("verdict", ""),
+            form.get("reviewer", ""),
+            form.get("comment", ""),
+        )
+    except ValueError as error:
+        return show_invoice(invoice_id, str(error), 400)
+    except store.NotReviewable as error:
+        return show_invoice(invoice_id, str(error), 409)
+    return redirect(url_for("show_invoice", invoice_id=invoice_id))
+
+
+def history():
+    """Who decided what, when and why."""
+    return render_template("history.html", decisions=store.list_decisions(_database()))
+
+
+def history_csv():
+    """The same history as a file for a spreadsheet."""
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(
+        ["decided_at", "verdict", "reviewer", "comment", "invoice_number", "supplier"]
+        + ["po_number", "amount", "currency", "reasons"]
+    )
+    for row in store.list_decisions(_database()):
+        texts = [row["decided_at"], row["verdict"], row["reviewer"], row["comment"]]
+        texts += [row["number"], row["supplier"], row["po_number"]]
+        writer.writerow(
+            [_spreadsheet_safe(text) for text in texts]
+            + [f"{from_cents(row['cents']):.2f}", row["currency"]]
+            + [_spreadsheet_safe(row["reasons"])]
+        )
+    return Response(
+        out.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=review-history.csv"},
+    )
+
+
+def sample_file(name: str):
+    """Download a sample file, to look inside or to change it and upload it again."""
+    if name not in SAMPLE_FILES:
+        abort(404)
+    return Response(
+        _read_sample(name),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={name}"},
+    )
+
+
+def health():
+    """A small answer for a monitoring check. It also proves that the database opens."""
+    _database().execute("SELECT 1 FROM batches LIMIT 1")
+    return {"status": "ok"}
+
+
+def _save(invoice_name: str, invoice_data: bytes, order_name: str, order_data: bytes):
+    """Shared by both upload routes. A bad file goes back to the start page with a reason."""
+    try:
+        batch_id = store.save_upload(
+            _database(), invoice_name, invoice_data, order_name, order_data
+        )
+    except FileProblem as error:
+        return home(str(error), 400)
+    # Redirect, so that refreshing the page does not upload the files a second time.
+    return redirect(url_for("show_batch", batch_id=batch_id))
+
+
+def _read_sample(name: str) -> bytes:
+    return files("reviewdesk").joinpath("sample_data", name).read_bytes()
+
+
+def _spreadsheet_safe(text: str) -> str:
+    """A cell that starts with = or + can run as a formula in Excel. A quote in front stops it."""
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
+def _database():
+    """One database connection per request."""
+    if "database" not in g:
+        g.database = store.connect(current_app.config["DATABASE"])
+    return g.database
+
+
+def _close_database(_error=None) -> None:
+    connection = g.pop("database", None)
+    if connection is not None:
+        connection.close()
+
+
+def _form_token() -> str:
+    """A secret per browser session that every form sends back."""
+    if "form_token" not in session:
+        session["form_token"] = secrets.token_hex(16)
+    return session["form_token"]
+
+
+def _check_form_token() -> None:
+    """Refuse a POST from another website, so nobody can approve through a hidden form."""
+    if request.method == "POST":
+        expected = session.get("form_token", "")
+        if not expected or not secrets.compare_digest(
+            expected.encode(), request.form.get("form_token", "").encode()
+        ):
+            abort(400, "The form has expired. Please go back, reload the page and try again.")
+
+
+def _not_found(_error):
+    return render_template(
+        "message.html", title="Nothing here", text="This page does not exist."
+    ), 404
+
+
+def _too_large(_error):
+    text = "The files are larger than 1 MB together. Please split them."
+    return render_template("message.html", title="Files too large", text=text), 413
