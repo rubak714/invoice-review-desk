@@ -103,3 +103,7 @@ blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--rule); 
   .results td.number { text-align: left; }
   .results .why { flex-basis: 100%; min-width: 0; }
 }
+
+/* Visible only for people who move with the keyboard. */
+.skip { position: absolute; left: -100rem; padding: .6rem 1rem; background: #fff; }
+.skip:focus { left: 1rem; top: .5rem; z-index: 1; }
