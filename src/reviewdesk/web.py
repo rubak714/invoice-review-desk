@@ -64,6 +64,7 @@ def create_app(database: str | None = None) -> Flask:
     app.get("/history")(history)
     app.get("/history.csv")(history_csv)
     app.get("/samples/<name>")(sample_file)
+    app.get("/api/uploads/<int:batch_id>")(batch_json)
     app.get("/health")(health)
     app.register_error_handler(404, _not_found)
     app.register_error_handler(413, _too_large)
@@ -136,6 +137,37 @@ def batch_csv(batch_id: int):
     ]
     header = ["status", "invoice_number", "supplier", "po_number", "amount", "currency", "reasons"]
     return _csv_download(f"upload-{batch_id}-results.csv", header, rows)
+
+
+def batch_json(batch_id: int):
+    """The same results for another program. Amounts are text, because JSON numbers are floats."""
+    batch = store.get_batch(_database(), batch_id)
+    if batch is None:
+        return {"error": f"There is no upload {batch_id}."}, 404
+    findings = store.list_findings(_database(), batch_id)
+    return {
+        "upload": batch_id,
+        "created_at": batch["created_at"],
+        "invoices": [
+            {
+                "invoice_number": row["number"],
+                "supplier": row["supplier"],
+                "po_number": row["po_number"] or None,
+                "amount": f"{from_cents(row['cents']):.2f}",
+                "currency": row["currency"],
+                "status": row["status"],
+                "findings": [
+                    {"code": finding["code"], "message": finding["message"]}
+                    for finding in findings.get(row["id"], [])
+                ],
+            }
+            for row in store.list_invoices(_database(), batch_id)
+        ],
+        "unreadable_rows": [
+            {"file": issue["file"], "line": issue["line"], "message": issue["message"]}
+            for issue in store.list_row_issues(_database(), batch_id)
+        ],
+    }
 
 
 def show_invoice(invoice_id: int, problem: str | None = None, status: int = 200):

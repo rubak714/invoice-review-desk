@@ -157,3 +157,14 @@ def test_results_can_be_downloaded(browser):
     assert [row["status"] for row in rows] == ["waiting", "matched"]
     assert rows[0]["supplier"] == "'=Acme"
     assert browser.get("/uploads/9/results.csv").status_code == 404
+
+
+def test_another_program_can_read_the_results_as_json(browser):
+    browser.upload(HEADER + b"A-1,Acme,,100.10,EUR\nA-2,Acme,PO-1,x,EUR\n", ORDERS)
+    answer = browser.get("/api/uploads/1").json
+    assert answer["invoices"][0]["amount"] == "100.10"
+    assert answer["invoices"][0]["po_number"] is None
+    assert answer["invoices"][0]["findings"][0]["code"] == "UNKNOWN_ORDER"
+    assert answer["unreadable_rows"][0]["line"] == 3
+    missing = browser.get("/api/uploads/9")
+    assert (missing.status_code, "no upload 9" in missing.json["error"]) == (404, True)
