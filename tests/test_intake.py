@@ -8,6 +8,8 @@ import pytest
 from reviewdesk.intake import MAX_ROWS, read_invoices, read_orders
 from reviewdesk.models import FileProblem
 
+# Rubaiya explains: We also give it broken files on purpose. It is better to break it ourselves
+# than to wait until somebody else does.
 HEADER = "invoice_number,supplier,po_number,amount,currency\n"
 ORDERS = "po_number,supplier,amount,currency\n"
 
