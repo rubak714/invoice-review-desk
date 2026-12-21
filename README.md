@@ -170,11 +170,4 @@ Every single decision, with its reason and whose it was, is in
 
 ---
 
-## 🧱 My other projects
-
-[RackPulse](https://github.com/rubak714/rackpulse) finds hardware faults in a simulated data hall,
-and [DC Facilities Ops Lab](https://github.com/rubak714/dc-facilities-ops-lab) watches its power
-and cooling. Both follow the same idea as this one: find the problem, explain it, let a person
-decide, and write it down.
-
 **License:** [MIT](LICENSE)

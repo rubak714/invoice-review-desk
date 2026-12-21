@@ -17,7 +17,7 @@ I would rather you hear this from me than guess it. Three were involved: me, Cha
 |---|---|---|
 | Turn the invoice demo into a real workflow | **Me** | I wanted a stronger portfolio project that people can see as a Python and Flask workflow, and not only two buttons with fixed answers |
 | Say openly who did what | **Me** | If I hide this, why would you trust the rest? |
-| Same structure as my other projects, with diagrams and plain words | **Me** | You should be able to read any of my projects the same way |
+| Many diagrams and very plain words | **Me** | You should not need a finance or a Python background to follow |
 | Upload CSV files, find missing orders, duplicates and wrong amounts | ChatGPT suggested, **I chose it** | These are the first things a person would check by hand |
 | A person approves or rejects, with a comment | ChatGPT suggested, **I chose it** | The tool can see that 25 EUR are extra. It cannot know if somebody agreed to it on the phone |
 | `Decimal` for money, SQLite for history, pytest for tests | ChatGPT suggested, **I chose it** | Exact amounts, a history that survives a restart, and proof that it works |
