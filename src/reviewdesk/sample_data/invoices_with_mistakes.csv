@@ -1,0 +1,7 @@
+invoice_number,supplier,po_number,amount,currency
+INV-3001,Kiesel IT Hardware,PO-2004,"2.399,90",EUR
+INV-3002,Nordlicht Printing,PO-2002,"1.234",EUR
+INV-3003,Rheinblick Catering,PO-2003,1,250.00,EUR
+INV-3004,Birkenfeld Office Supplies,PO-2001,twelve,EUR
+,Lindenhof Cleaning,PO-2005,310.00,EUR
+INV-3006,Tannenberg Tools,PO-2007,-75.25,EUR
