@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from reviewdesk.money import from_cents, parse_amount, show, to_cents
+from reviewdesk.money import from_cents, parse_amount, parse_plain_amount, show, to_cents
 
 
 @pytest.mark.parametrize(
@@ -48,3 +48,11 @@ def test_cents_are_exact_where_floats_are_not():
 
 def test_one_display_format():
     assert show(Decimal("1234.5"), "EUR") == "1,234.50 EUR"
+
+
+def test_xml_amounts_are_strict_but_never_ambiguous():
+    assert parse_plain_amount(" 1275.00 ") == Decimal("1275")
+    assert parse_plain_amount("12.5000") == Decimal("12.5")
+    for text in ("1.234", "1,50", "-5.00", "0.00", "", "1e3", "99999999"):
+        with pytest.raises(ValueError):
+            parse_plain_amount(text)

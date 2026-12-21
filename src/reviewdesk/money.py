@@ -39,7 +39,24 @@ def parse_amount(text: str) -> Decimal:
     else:
         raise ValueError(f'amount "{raw}" is not a number this tool can read')
 
+    return _in_range(Decimal(raw))
+
+
+def parse_plain_amount(text: str) -> Decimal:
+    """An amount from an XML invoice. The standard allows only a dot, so nothing is unclear."""
+    raw = text.strip()
+    if not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", raw):
+        raise ValueError(f'amount "{raw}" is not a plain number')
     amount = Decimal(raw)
+    if amount < 0:
+        raise ValueError(f'amount "{raw}" is negative, and credit notes are not supported')
+    if amount != round(amount, 2):
+        raise ValueError(f'amount "{raw}" has more than two decimals')
+    return _in_range(amount)
+
+
+def _in_range(amount: Decimal) -> Decimal:
+    """The limits are the same, no matter which file the amount came from."""
     if amount == 0:
         raise ValueError("amount is zero")
     if amount > LARGEST_AMOUNT:
