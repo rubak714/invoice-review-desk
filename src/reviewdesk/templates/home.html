@@ -28,6 +28,10 @@ The ones that do not match wait here, with the reason, until somebody decides.</
       <input type="hidden" name="form_token" value="{{ form_token() }}">
       <button>A normal day: 9 invoices, some with problems</button>
     </form>
+    <form method="post" action="{{ url_for('upload_sample', name='xml') }}">
+      <input type="hidden" name="form_token" value="{{ form_token() }}">
+      <button>One e-invoice in XML</button>
+    </form>
     <form method="post" action="{{ url_for('upload_sample', name='broken') }}">
       <input type="hidden" name="form_token" value="{{ form_token() }}">
       <button>A bad file: rows that cannot be read</button>
@@ -35,6 +39,7 @@ The ones that do not match wait here, with the reason, until somebody decides.</
     <p class="hint">Look inside:
       <a href="{{ url_for('sample_file', name='invoices.csv') }}">invoices.csv</a>,
       <a href="{{ url_for('sample_file', name='invoices_with_mistakes.csv') }}">invoices_with_mistakes.csv</a>,
+      <a href="{{ url_for('sample_file', name='einvoice_ubl.xml') }}">einvoice_ubl.xml</a>,
       <a href="{{ url_for('sample_file', name='purchase_orders.csv') }}">purchase_orders.csv</a></p>
     <p class="hint">If you load the same sample twice, every invoice comes back as a possible
       duplicate. That is the check doing its job.</p>

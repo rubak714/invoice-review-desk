@@ -30,6 +30,7 @@ from reviewdesk.rules import TITLES
 
 SAMPLES = {
     "mixed": ("invoices.csv", "purchase_orders.csv"),
+    "xml": ("einvoice_ubl.xml", "purchase_orders.csv"),
     "broken": ("invoices_with_mistakes.csv", "purchase_orders.csv"),
 }
 SAMPLE_FILES = {name for pair in SAMPLES.values() for name in pair}
@@ -238,7 +239,7 @@ def sample_file(name: str):
         abort(404)
     return Response(
         _read_sample(name),
-        mimetype="text/csv",
+        mimetype="application/xml" if name.endswith(".xml") else "text/csv",
         headers={"Content-Disposition": f"attachment; filename={name}"},
     )
 

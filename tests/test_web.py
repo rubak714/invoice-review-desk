@@ -168,3 +168,9 @@ def test_another_program_can_read_the_results_as_json(browser):
     assert answer["unreadable_rows"][0]["line"] == 3
     missing = browser.get("/api/uploads/9")
     assert (missing.status_code, "no upload 9" in missing.json["error"]) == (404, True)
+
+
+def test_the_xml_sample_is_checked_like_any_other_invoice(browser):
+    page = text(browser.post("/uploads/sample/xml"))
+    assert "50.00 EUR above the order: 2,449.90 EUR instead of 2,399.90 EUR" in page
+    assert browser.get("/samples/einvoice_ubl.xml").mimetype == "application/xml"
