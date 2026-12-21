@@ -52,6 +52,7 @@ def create_app(database: str | None = None) -> Flask:
 
     app.teardown_appcontext(_close_database)
     app.before_request(_check_form_token)
+    app.after_request(_add_security_headers)
     app.jinja_env.globals.update(form_token=_form_token, titles=TITLES)
     app.jinja_env.filters["money"] = lambda cents, currency: show(from_cents(cents), currency)
 
@@ -312,6 +313,17 @@ def _check_form_token() -> None:
             expected.encode(), request.form.get("form_token", "").encode()
         ):
             abort(400, "The form has expired. Please go back, reload the page and try again.")
+
+
+def _add_security_headers(response: Response) -> Response:
+    """Tell the browser to load nothing from elsewhere and to run no scripts at all."""
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; style-src 'self'; img-src 'self'; "
+        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
 
 
 def _not_found(_error):

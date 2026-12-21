@@ -174,3 +174,10 @@ def test_the_xml_sample_is_checked_like_any_other_invoice(browser):
     page = text(browser.post("/uploads/sample/xml"))
     assert "50.00 EUR above the order: 2,449.90 EUR instead of 2,399.90 EUR" in page
     assert browser.get("/samples/einvoice_ubl.xml").mimetype == "application/xml"
+
+
+def test_every_answer_tells_the_browser_to_run_no_scripts(browser):
+    for path in ("/", "/nothing", "/history.csv"):
+        headers = browser.get(path).headers
+        assert "default-src 'none'" in headers["Content-Security-Policy"]
+        assert headers["X-Content-Type-Options"] == "nosniff"
