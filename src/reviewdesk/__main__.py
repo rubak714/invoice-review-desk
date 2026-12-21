@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -18,6 +19,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="review-desk", description="Start Invoice Review Desk.")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--db", help="database file (default: review_desk.sqlite3 in this folder)")
+    parser.add_argument(
+        "--demo", action="store_true", help="use an empty desk that is thrown away at the end"
+    )
     commands = parser.add_subparsers(dest="command")
     check = commands.add_parser("check", help="check two files in the terminal, save nothing")
     check.add_argument("invoices", type=Path)
@@ -26,9 +30,18 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     if options.command == "check":
         return check_files(options.invoices, options.orders)
-    # 127.0.0.1 means only this computer can open it. There is no login, so that matters.
-    create_app(options.db).run(host="127.0.0.1", port=options.port)
+    if options.demo:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            serve(str(Path(folder) / "demo.sqlite3"), options.port)
+    else:
+        serve(options.db, options.port)
     return 0
+
+
+def serve(database: str | None, port: int) -> None:
+    """Run the app until somebody presses Ctrl+C."""
+    # 127.0.0.1 means only this computer can open it. There is no login, so that matters.
+    create_app(database).run(host="127.0.0.1", port=port)
 
 
 def check_files(invoice_file: Path, order_file: Path) -> int:
