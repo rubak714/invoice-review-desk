@@ -136,3 +136,10 @@ def test_after_a_decision_the_next_open_case_is_one_click_away(browser):
     decision = {"verdict": "rejected", "reviewer": "Mina", "comment": "No"}
     assert "Next open case: A-2" in text(browser.post("/invoices/1/decision", **decision))
     assert "last open case" in text(browser.post("/invoices/2/decision", **decision))
+
+
+def test_the_reviewer_types_the_name_only_once(browser):
+    rows = b"A-1,Acme,PO-1,120.00,EUR\nA-2,Acme,PO-9,5.00,EUR\n"
+    browser.upload(HEADER + rows, ORDERS)
+    browser.post("/invoices/1/decision", verdict="rejected", reviewer="Mina", comment="No")
+    assert 'value="Mina"' in text(browser.get("/invoices/2"))

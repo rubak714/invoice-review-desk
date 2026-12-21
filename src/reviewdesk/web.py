@@ -150,6 +150,7 @@ def record_decision(invoice_id: int):
         return show_invoice(invoice_id, str(error), 400)
     except store.NotReviewable as error:
         return show_invoice(invoice_id, str(error), 409)
+    session["reviewer"] = form["reviewer"].strip()
     return redirect(url_for("show_invoice", invoice_id=invoice_id))
 
 

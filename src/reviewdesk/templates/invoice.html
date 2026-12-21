@@ -46,7 +46,7 @@
   <form method="post" action="{{ url_for('record_decision', invoice_id=invoice.id) }}">
     <input type="hidden" name="form_token" value="{{ form_token() }}">
     <label for="reviewer">Your name</label>
-    <input id="reviewer" name="reviewer" maxlength="80" required value="{{ request.form.get('reviewer', '') }}">
+    <input id="reviewer" name="reviewer" maxlength="80" required value="{{ request.form.get('reviewer', session.get('reviewer', '')) }}">
     <label for="comment">Why did you decide this?</label>
     <textarea id="comment" name="comment" rows="3" maxlength="500" required>{{ request.form.get('comment', '') }}</textarea>
     <div class="actions">
