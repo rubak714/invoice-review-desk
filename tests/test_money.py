@@ -1,0 +1,50 @@
+# Tests written by Claude (AI). Idea and direction: Rubaiya.
+from decimal import Decimal
+
+import pytest
+
+from reviewdesk.money import from_cents, parse_amount, show, to_cents
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("120", "120"),
+        ("120.5", "120.5"),
+        (" 120,00 ", "120.00"),
+        ("1.234,56", "1234.56"),
+        ("1,234.56", "1234.56"),
+        ("1.234.567,89", "1234567.89"),
+        ("0.01", "0.01"),
+        ("10000000", "10000000"),
+    ],
+)
+def test_german_and_english_amounts(text, expected):
+    assert parse_amount(text) == Decimal(expected)
+
+
+@pytest.mark.parametrize("text", ["1.234", "1,234", "12.000"])
+def test_an_amount_with_two_meanings_is_refused(text):
+    with pytest.raises(ValueError, match="two ways"):
+        parse_amount(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["", "twelve", "1e5", "NaN", "Infinity", "12.345,6,7", "1.23.456", "0", "0.00", "-5"]
+    + ["120 EUR", "+5", "1234.567", "10000000.01", "١٢"],
+)
+def test_everything_else_is_refused(text):
+    with pytest.raises(ValueError):
+        parse_amount(text)
+
+
+def test_cents_are_exact_where_floats_are_not():
+    assert 0.1 + 0.2 != 0.3
+    assert parse_amount("0.10") + parse_amount("0.20") == parse_amount("0.30")
+    for text in ("0.29", "1.15", "120.10", "9999999.99"):
+        assert from_cents(to_cents(Decimal(text))) == Decimal(text)
+
+
+def test_one_display_format():
+    assert show(Decimal("1234.5"), "EUR") == "1,234.50 EUR"
