@@ -10,11 +10,14 @@ the odd ones to a person, with the reason.**
 ![Flask](https://img.shields.io/badge/flask-3.1-1b2f4b?logo=flask&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-17653f)](LICENSE)
 
-[See it](#-see-it) ·
+**[▶ Play with it in your browser](https://rubak714.github.io/invoice-review-desk/)**
+
+[See the app](#-see-the-app) ·
 [Quick start](#-quick-start) ·
 [What it checks](#-what-it-checks) ·
 [How it was tested](#-how-it-was-tested) ·
 [Who built this](#%EF%B8%8F-how-this-was-built-honestly) ·
+[For a ten year old](docs/explained-for-a-ten-year-old.md) ·
 [How it works](docs/how-it-works.md)
 
 </div>
@@ -30,12 +33,27 @@ A computer can find the 25 EUR in a millisecond. It cannot know about the phone 
 project splits the work: **the tool finds and explains the difference, and a person decides.**
 It never pays anything.
 
+<img src="docs/assets/story.svg" alt="Four pictures: we order pizza for 1,250 euros, a letter asks for 1,275 euros, the computer finds 25 euros, a person decides and writes down why" width="100%">
+
+If this picture makes sense to you, you already understand the project. The
+[long version for a ten year old](docs/explained-for-a-ten-year-old.md) uses the same story.
+
 It is workflow automation with clear rules. It is not artificial intelligence, and I will not
 call it that to sound modern. All companies and amounts in here are invented.
 
 ---
 
-## 👀 See it
+## 🎮 Try to trick it
+
+On the [website](https://rubak714.github.io/invoice-review-desk/) you write an invoice yourself and
+watch the computer ask its seven questions. Send one twice. Change one letter in the name. Write
+`1.250` as the amount. The website runs the same Python files as the app, inside your browser.
+
+<img src="docs/assets/website.png" alt="The website: three orders on a wall, an invoice you can edit, seven answered questions, and the buttons to approve or reject" width="100%">
+
+---
+
+## 👀 See the app
 
 **The results page.** Open cases come first, and each one says what was compared.
 
@@ -45,6 +63,10 @@ call it that to sound modern. All companies and amounts in here are invented.
 name and a reason.
 
 <img src="docs/assets/invoice-open.png" alt="Invoice INV-1003 over 1,275.00 EUR beside its order over 1,250.00 EUR, with the decision form below" width="100%">
+
+**The overview.** What happened so far, for somebody with ten seconds.
+
+<img src="docs/assets/overview.png" alt="Two bar charts: where the invoices ended up, and why a person was asked" width="100%">
 
 <details>
 <summary><b>The decision history, and a file full of mistakes</b></summary>
@@ -66,13 +88,20 @@ cd invoice-review-desk
 python -m venv .venv
 source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
 pip install -e .
-review-desk
+review-desk --demo
 ```
 
 Open http://127.0.0.1:8080 and press **A normal day**. Nine sample invoices are checked, and six
 of them need you. Then press it a second time and see what the duplicate check thinks of that.
 
-To start again with an empty desk, stop the app and delete `review_desk.sqlite3`.
+The demo forgets everything when you stop it. Without `--demo`, the desk keeps its history in
+`review_desk.sqlite3`.
+
+No browser? Check two files in the terminal:
+
+```bash
+review-desk check src/reviewdesk/sample_data/invoices.csv src/reviewdesk/sample_data/purchase_orders.csv
+```
 
 ---
 
@@ -93,7 +122,7 @@ To start again with an empty desk, stop the app and delete `review_desk.sqlite3`
 | **Different currency** | 900.00 USD for an order of 900.00 EUR |
 | **Different supplier** | Tannen**burg** Tools instead of Tannen**berg** Tools |
 
-### Three details worth a look
+### Five details worth a look
 
 - **It does not guess amounts.** `1.234,56` and `1,234.56` both work. But `1.234` is a thousand
   in Germany and one and a bit in England, so the tool asks for the cents. ([money.py](src/reviewdesk/money.py))
@@ -101,6 +130,10 @@ To start again with an empty desk, stop the app and delete `review_desk.sqlite3`
   reason. ([intake.py](src/reviewdesk/intake.py))
 - **The history cannot be rewritten.** Editing or deleting a decision is refused by the database
   itself, and not only hidden in the page. ([schema.sql](src/reviewdesk/schema.sql))
+- **It helps with typing mistakes.** PO-2999 does not exist, but PO-2004 has the same supplier and
+  the same amount. The tool suggests it and lets you decide. ([rules.py](src/reviewdesk/rules.py))
+- **It reads e-invoices.** One XML invoice in the UBL or CII format, which the German XRechnung
+  uses, goes through the same checks. ([einvoice.py](src/reviewdesk/einvoice.py))
 
 ---
 
@@ -111,13 +144,15 @@ pip install -e ".[dev]"
 pytest --cov=reviewdesk
 ```
 
-There are **82 automated tests**, and GitHub runs them on Python 3.10 and 3.13 after every
+There are **140 automated tests**, and GitHub runs them on Python 3.10 and 3.13 after every
 push. They cover:
 
 - every rule alone, also combined, and with a difference of a single cent
 - German and English amounts, and amounts that must be refused
 - empty files, wrong columns, files that are not text, broken quotes, files that are too large
 - the full path: upload, open, decide, look at the history
+- eight people who upload or decide at the very same moment
+- 5,000 random amounts and 1,000 damaged files
 - a second decision on the same invoice, a form sent from another website, and HTML hidden in a
   supplier name
 
@@ -151,10 +186,12 @@ push. They cover:
 | Chose to build them | | | ✅ |
 | Wrote the code, tests and diagrams | | ✅ | |
 | Added the strict amounts, the extra checks and the locked history | | ✅ | |
+| Asked for the website to play with and the ten year old test | | | ✅ |
 | Made the rule: **say honestly who did what** | | | ✅ |
 | Owns this repository and every claim in it | | | ✅ |
 
-Every single decision, with its reason and whose it was, is in
+The comments that start with "Rubaiya explains" were drafted by Claude in my tone, because I wanted
+code that talks to its reader. Every decision, with its reason and whose it was, is in
 [How this was built](docs/how-this-was-built.md).
 
 ---
@@ -164,7 +201,8 @@ Every single decision, with its reason and whose it was, is in
 - **There is no login.** The reviewer types a name, and the app believes it. That is why it only
   runs on your own computer. Real use would need accounts first.
 - **One order, one invoice.** Partial deliveries and credit notes go to a person or are refused.
-- **CSV only.** It does not read PDF invoices.
+- **No PDF.** It reads CSV tables and XML invoices, one XML file at a time. It does not check if an
+  e-invoice follows the whole standard.
 - **No real users.** Nobody has used it in a real office, so there are no numbers here about time
   or money saved.
 
