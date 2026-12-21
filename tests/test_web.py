@@ -182,3 +182,8 @@ def test_every_answer_tells_the_browser_to_run_no_scripts(browser):
         headers = browser.get(path).headers
         assert "default-src 'none'" in headers["Content-Security-Policy"]
         assert headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_the_menu_marks_the_page_you_are_on(browser):
+    assert '<a href="/history" aria-current="page">' in text(browser.get("/history"))
+    assert text(browser.get("/history")).count("aria-current") == 1

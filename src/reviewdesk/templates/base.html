@@ -12,9 +12,9 @@
 <header class="top">
   <a class="brand" href="{{ url_for('home') }}">Invoice Review Desk</a>
   <nav>
-    <a href="{{ url_for('home') }}">Upload</a>
-    <a href="{{ url_for('waiting') }}">Open cases</a>
-    <a href="{{ url_for('history') }}">History</a>
+    <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Upload</a>
+    <a href="{{ url_for('waiting') }}"{% if request.endpoint == 'waiting' %} aria-current="page"{% endif %}>Open cases</a>
+    <a href="{{ url_for('history') }}"{% if request.endpoint == 'history' %} aria-current="page"{% endif %}>History</a>
   </nav>
 </header>
 <main id="content">
