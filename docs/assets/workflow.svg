@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img" aria-label="Two CSV files are read, checked with six rules, and split: matching invoices are done, exceptions go to a person who approves or rejects with a reason, and the decision goes into a history that cannot be edited. Unreadable rows go back to the sender." font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#1b2f4b">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2f4b"/></marker></defs>
+  <rect width="1000" height="470" rx="8" fill="#edf2ee"/>
+  <g fill="none" stroke="#1b2f4b" stroke-width="2.5" marker-end="url(#a)">
+    <path d="M160 116H206"/><path d="M160 224H183V150H206"/>
+    <path d="M370 135H426"/>
+    <path d="M610 100H686"/>
+    <path d="M520 220V296"/>
+    <path d="M610 355H686"/>
+    <path d="M290 190V296"/>
+  </g>
+  <g stroke-width="2.5" fill="#fff" stroke="#1b2f4b">
+    <rect x="30" y="80" width="130" height="72"/><rect x="30" y="188" width="130" height="72"/>
+    <rect x="210" y="80" width="160" height="110"/><rect x="430" y="50" width="180" height="170"/>
+  </g>
+  <g font-weight="700"><text x="46" y="111">Invoices</text><text x="46" y="219">Orders</text><text x="226" y="111">1. Read</text><text x="446" y="81">2. Check</text></g>
+  <g fill="#4d5f74" font-size="14"><text x="46" y="134">CSV file</text><text x="46" y="242">CSV file</text>
+    <text x="226" y="136">Exact money,</text><text x="226" y="155">German or English,</text><text x="226" y="174">never a guess</text>
+    <text x="446" y="106">Order exists?</text><text x="446" y="126">Seen before?</text><text x="446" y="146">Already billed?</text><text x="446" y="166">Same supplier?</text><text x="446" y="186">Same currency?</text><text x="446" y="206">Same amount?</text></g>
+  <rect x="690" y="62" width="280" height="80" fill="#fff" stroke="#17653f" stroke-width="2.5"/>
+  <text x="708" y="95" font-weight="700" fill="#17653f">Everything agrees: matched</text><text x="708" y="119" font-size="14" fill="#4d5f74">Nobody has to look at it</text>
+  <text x="532" y="262" font-size="14" fill="#8a5200" font-weight="700">something is different</text>
+  <rect x="190" y="300" width="200" height="110" fill="#fff" stroke="#8a5200" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text x="206" y="331" font-weight="700" fill="#8a5200">Row not readable</text>
+  <text font-size="14" fill="#4d5f74"><tspan x="206" y="356">Shown with line number</tspan><tspan x="206" y="375">and reason, so it does</tspan><tspan x="206" y="394">not disappear</tspan></text>
+  <rect x="430" y="300" width="180" height="110" fill="#fff" stroke="#8a5200" stroke-width="2.5"/>
+  <text x="446" y="331" font-weight="700" fill="#8a5200">3. A person</text>
+  <text font-size="14" fill="#4d5f74"><tspan x="446" y="356">Sees both sides,</tspan><tspan x="446" y="375">approves or rejects,</tspan><tspan x="446" y="394">writes the reason</tspan></text>
+  <rect x="690" y="300" width="280" height="110" fill="#fff" stroke="#1b2f4b" stroke-width="2.5"/>
+  <text x="708" y="331" font-weight="700">4. History</text>
+  <text font-size="14" fill="#4d5f74"><tspan x="708" y="356">Who, when and why.</tspan><tspan x="708" y="375">One decision per invoice. The</tspan><tspan x="708" y="394">database refuses edits and deletes.</tspan></text>
+  <text x="30" y="446" font-size="14" fill="#4d5f74">There is no step 5 where money moves. That is on purpose.</text>
+</svg>
