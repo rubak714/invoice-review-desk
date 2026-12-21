@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_stamp.html" import stamp %}
+{% block title %}Decision history{% endblock %}
+{% block content %}
+<h1>Who decided what, and why</h1>
+<p class="lead">Decisions can be added but never edited or deleted. The database itself refuses.</p>
+{% if decisions %}
+<p><a href="{{ url_for('history_csv') }}">Download as CSV</a></p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Decision</th><th>Invoice</th><th class="number">Amount</th><th>Reviewer and reason</th><th>What was flagged</th></tr></thead>
+  <tbody>
+  {% for row in decisions %}
+    <tr>
+      <td>{{ stamp(row.verdict) }}<p class="hint">{{ row.decided_at }}</p></td>
+      <td><a href="{{ url_for('show_invoice', invoice_id=row.invoice_id) }}">{{ row.number }}</a><p class="hint">{{ row.supplier }}</p></td>
+      <td class="number">{{ row.cents | money(row.currency) }}</td>
+      <td class="why"><b>{{ row.reviewer }}:</b> {{ row.comment }}</td>
+      <td class="why">{{ row.reasons }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No decisions yet. Open an invoice that needs review and decide the first one.</p>
+{% endif %}
+{% endblock %}
