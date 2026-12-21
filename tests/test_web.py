@@ -148,3 +148,12 @@ def test_the_reviewer_types_the_name_only_once(browser):
 def test_the_waiting_total_keeps_currencies_apart(browser):
     page = text(browser.post("/uploads/sample/mixed"))
     assert "Waiting in total: <b>4,180.15 EUR</b> and <b>900.00 USD</b>" in page
+
+
+def test_results_can_be_downloaded(browser):
+    browser.upload(HEADER + b"A-1,Acme,PO-1,100.00,EUR\nA-2,=Acme,PO-9,5.00,EUR\n", ORDERS)
+    answer = browser.get("/uploads/1/results.csv").get_data(as_text=True)
+    rows = list(csv.DictReader(io.StringIO(answer)))
+    assert [row["status"] for row in rows] == ["waiting", "matched"]
+    assert rows[0]["supplier"] == "'=Acme"
+    assert browser.get("/uploads/9/results.csv").status_code == 404

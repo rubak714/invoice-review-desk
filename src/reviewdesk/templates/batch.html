@@ -29,6 +29,7 @@
 {% endif %}
 
 {% if invoices %}
+<p><a href="{{ url_for('batch_csv', batch_id=batch.id) }}">Download the results as CSV</a></p>
 <div class="scroll">
 <table class="results">
   <thead><tr><th>Status</th><th>Invoice</th><th>Supplier</th><th>Order</th><th class="number">Amount</th><th>Why</th></tr></thead>

@@ -57,6 +57,7 @@ def create_app(database: str | None = None) -> Flask:
     app.post("/uploads")(upload)
     app.post("/uploads/sample/<name>")(upload_sample)
     app.get("/uploads/<int:batch_id>")(show_batch)
+    app.get("/uploads/<int:batch_id>/results.csv")(batch_csv)
     app.get("/invoices/<int:invoice_id>")(show_invoice)
     app.post("/invoices/<int:invoice_id>/decision")(record_decision)
     app.get("/waiting")(waiting)
@@ -120,6 +121,21 @@ def show_batch(batch_id: int):
         findings=store.list_findings(_database(), batch_id),
         issues=store.list_row_issues(_database(), batch_id),
     )
+
+
+def batch_csv(batch_id: int):
+    """The results of one upload, for whoever continues the work in a spreadsheet."""
+    if store.get_batch(_database(), batch_id) is None:
+        abort(404)
+    findings = store.list_findings(_database(), batch_id)
+    rows = [
+        [row["status"], row["number"], row["supplier"], row["po_number"]]
+        + [f"{from_cents(row['cents']):.2f}", row["currency"]]
+        + [" ".join(finding["message"] for finding in findings.get(row["id"], []))]
+        for row in store.list_invoices(_database(), batch_id)
+    ]
+    header = ["status", "invoice_number", "supplier", "po_number", "amount", "currency", "reasons"]
+    return _csv_download(f"upload-{batch_id}-results.csv", header, rows)
 
 
 def show_invoice(invoice_id: int, problem: str | None = None, status: int = 200):
