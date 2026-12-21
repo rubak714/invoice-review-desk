@@ -172,25 +172,15 @@ def history():
 
 def history_csv():
     """The same history as a file for a spreadsheet."""
-    out = io.StringIO()
-    writer = csv.writer(out)
-    writer.writerow(
-        ["decided_at", "verdict", "reviewer", "comment", "invoice_number", "supplier"]
-        + ["po_number", "amount", "currency", "reasons"]
-    )
-    for row in store.list_decisions(_database()):
-        texts = [row["decided_at"], row["verdict"], row["reviewer"], row["comment"]]
-        texts += [row["number"], row["supplier"], row["po_number"]]
-        writer.writerow(
-            [_spreadsheet_safe(text) for text in texts]
-            + [f"{from_cents(row['cents']):.2f}", row["currency"]]
-            + [_spreadsheet_safe(row["reasons"])]
-        )
-    return Response(
-        out.getvalue(),
-        mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=review-history.csv"},
-    )
+    header = ["decided_at", "verdict", "reviewer", "comment", "invoice_number", "supplier"]
+    header += ["po_number", "amount", "currency", "reasons"]
+    rows = [
+        [row["decided_at"], row["verdict"], row["reviewer"], row["comment"], row["number"]]
+        + [row["supplier"], row["po_number"], f"{from_cents(row['cents']):.2f}"]
+        + [row["currency"], row["reasons"]]
+        for row in store.list_decisions(_database())
+    ]
+    return _csv_download("review-history.csv", header, rows)
 
 
 def sample_file(name: str):
@@ -220,6 +210,19 @@ def _save(invoice_name: str, invoice_data: bytes, order_name: str, order_data: b
         return home(str(error), 400)
     # Redirect, so that refreshing the page does not upload the files a second time.
     return redirect(url_for("show_batch", batch_id=batch_id))
+
+
+def _csv_download(name: str, header: list[str], rows: list[list[str]]) -> Response:
+    """A CSV file for a spreadsheet, with every cell made safe."""
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(header)
+    writer.writerows([_spreadsheet_safe(cell) for cell in row] for row in rows)
+    return Response(
+        out.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={name}"},
+    )
 
 
 def _read_sample(name: str) -> bytes:
