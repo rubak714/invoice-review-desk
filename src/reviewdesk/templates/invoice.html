@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% from "_stamp.html" import stamp %}
 {% block title %}Invoice {{ invoice.number }}{% endblock %}
+{# Rubaiya explains: Left is what the letter says, right is what we ordered. The yellow line
+   shows where they do not agree. Now it is your turn. #}
 {% block content %}
 <p><a href="{{ url_for('show_batch', batch_id=invoice.batch_id) }}">Back to upload {{ invoice.batch_id }}</a></p>
 <div class="title-row"><h1>Invoice {{ invoice.number }}</h1>{{ stamp(invoice.status) }}</div>
