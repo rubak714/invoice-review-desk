@@ -28,6 +28,8 @@ from reviewdesk.models import FileProblem
 from reviewdesk.money import from_cents, show
 from reviewdesk.rules import TITLES
 
+# Rubaiya explains: This file is the waiter. It brings your order to the kitchen and brings the
+# plate back to you. It does not cook. All the thinking happens in the other files.
 SAMPLES = {
     "mixed": ("invoices.csv", "purchase_orders.csv"),
     "xml": ("einvoice_ubl.xml", "purchase_orders.csv"),
@@ -88,6 +90,8 @@ def home(problem: str | None = None, status: int = 200):
     return page, status
 
 
+# Rubaiya explains: Two files, please. One alone is not enough, because you cannot compare a
+# thing with nothing.
 def upload():
     """Check two uploaded files and go to the results."""
     invoices, orders = request.files.get("invoices"), request.files.get("orders")
@@ -295,6 +299,8 @@ def _read_sample(name: str) -> bytes:
     return files("reviewdesk").joinpath("sample_data", name).read_bytes()
 
 
+# Rubaiya explains: A cell can hide a command that starts with "=". We put a small mark in front
+# of it, and the command becomes just a word.
 def _spreadsheet_safe(text: str) -> str:
     """A cell that starts with = or + can run as a formula in Excel. A quote in front stops it."""
     return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
@@ -320,6 +326,8 @@ def _form_token() -> str:
     return session["form_token"]
 
 
+# Rubaiya explains: Every form gets a secret sticker. When it comes back without the sticker, it
+# was not our form, and we do not open it.
 def _check_form_token() -> None:
     """Refuse a POST from another website, so nobody can approve through a hidden form."""
     if request.method == "POST":
