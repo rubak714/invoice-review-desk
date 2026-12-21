@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" role="img" aria-label="Four pictures. One: we order pizza for 1,250 euros and hang a note on the wall. Two: a letter arrives and asks for 1,275 euros. Three: the computer holds the note and the letter next to each other and finds 25 euros. Four: a person decides and writes the reason in a notebook with a pen." font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#1b2f4b">
+  <rect width="1000" height="330" rx="8" fill="#edf2ee"/>
+  <g fill="#fff" stroke="#1b2f4b" stroke-width="2.5"><rect x="20" y="20" width="225" height="210"/><rect x="265" y="20" width="225" height="210"/><rect x="510" y="20" width="225" height="210"/><rect x="755" y="20" width="225" height="210"/></g>
+  <g transform="rotate(-3 132 120)"><rect x="72" y="65" width="120" height="105" fill="#fff7d6" stroke="#c9b25c" stroke-width="2"/><circle cx="132" cy="68" r="6" fill="#ac2a1f"/>
+    <text x="132" y="105" text-anchor="middle" font-size="16" font-weight="700">Pizza</text><text x="132" y="140" text-anchor="middle" font-size="20" font-weight="700">1,250 €</text></g>
+  <g fill="none" stroke="#1b2f4b" stroke-width="2.5"><rect x="305" y="95" width="145" height="95" fill="#fff"/><path d="M305 95L377 148L450 95"/><path d="M285 115H298M280 140H298M285 165H298"/></g>
+  <text x="377" y="80" text-anchor="middle" font-size="18" font-weight="700">Pay me 1,275 €</text>
+  <g><rect x="535" y="55" width="80" height="70" fill="#fff7d6" stroke="#c9b25c" stroke-width="2"/><rect x="630" y="55" width="80" height="70" fill="#fff" stroke="#1b2f4b" stroke-width="2"/>
+    <text x="575" y="97" text-anchor="middle" font-size="18" font-weight="700">1,250</text><text x="670" y="97" text-anchor="middle" font-size="18" font-weight="700">1,275</text>
+    <path d="M575 135V150H670V135" fill="none" stroke="#8a5200" stroke-width="3"/><text x="622" y="185" text-anchor="middle" font-size="24" font-weight="700" fill="#8a5200">25 € ?</text></g>
+  <g><rect x="785" y="50" width="165" height="120" fill="#fff" stroke="#1b2f4b" stroke-width="2.5"/><path d="M805 50V170" stroke="#ac2a1f" stroke-width="2"/><path d="M815 85H935M815 110H935M815 135H935" stroke="#c6d3ca" stroke-width="2"/>
+    <text x="818" y="80" font-size="15">No delivery fee</text><text x="818" y="105" font-size="15">was agreed.</text>
+    <g transform="rotate(-5 880 150)"><rect x="825" y="132" width="106" height="34" rx="5" fill="#fff" stroke="#ac2a1f" stroke-width="3"/><text x="878" y="156" text-anchor="middle" font-size="19" font-weight="700" fill="#ac2a1f">Rejected</text></g>
+    <path d="M945 215L920 180" stroke="#1b2f4b" stroke-width="7" stroke-linecap="round"/><path d="M919 179L914 171" stroke="#1b2f4b" stroke-width="3"/></g>
+  <g font-size="16"><g font-weight="700"><text x="20" y="262">1. We order</text><text x="265" y="262">2. A letter comes</text><text x="510" y="262">3. The computer compares</text><text x="755" y="262">4. You decide</text></g>
+    <g fill="#4d5f74" font-size="15"><text x="20" y="286">and hang a note on</text><text x="20" y="306">the wall.</text><text x="265" y="286">It wants money. The letter</text><text x="265" y="306">is called an invoice.</text><text x="510" y="286">It finds the difference and</text><text x="510" y="306">says exactly what it is.</text><text x="755" y="286">You write down why, with</text><text x="755" y="306">a pen and not a pencil.</text></g></g>
+</svg>
