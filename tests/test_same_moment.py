@@ -38,3 +38,15 @@ def test_the_same_invoice_uploaded_eight_times_at_once_passes_only_once(database
     together(path, lambda c, _: store.save_upload(c, "i", INVOICES % b"100.00", "o", ORDERS))
     rows = [store.list_invoices(database, batch["id"])[0] for batch in store.list_batches(database)]
     assert sorted(row["status"] for row in rows) == ["matched"] + ["waiting"] * 7
+
+
+def test_eight_people_decide_at_once_and_only_one_decision_counts(database, tmp_path):
+    store.save_upload(database, "i", INVOICES % b"120.00", "o", ORDERS)
+
+    def job(connection, number):
+        store.decide(connection, 1, "approved", f"Person {number}", "Agreed")
+        return "saved"
+
+    outcomes = together(str(tmp_path / "test.sqlite3"), job)
+    assert sorted(outcomes) == ["refused"] * 7 + ["saved"]
+    assert len(store.list_decisions(database)) == 1
