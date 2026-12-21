@@ -1,6 +1,9 @@
 -- Code written by Claude (AI). Idea and direction: Rubaiya.
 -- Money is stored as whole cents, because SQLite would store 120.10 as a rounded float.
 
+-- Rubaiya explains: A database is a set of tables, like pages in a notebook. One page is for
+-- the letters, one for the problems, and one for what people decided.
+
 CREATE TABLE IF NOT EXISTS batches (
     id            INTEGER PRIMARY KEY,
     created_at    TEXT NOT NULL,
