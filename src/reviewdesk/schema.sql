@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS decisions (
 );
 
 -- A history that can be edited is not a history. The database refuses, not only the app.
+-- Rubaiya explains: These two rules are like writing with a pen and not with a pencil. There is
+-- no eraser. If you were wrong, everybody can see it, and that is why everybody can trust it.
 CREATE TRIGGER IF NOT EXISTS decisions_no_update BEFORE UPDATE ON decisions
 BEGIN SELECT RAISE(ABORT, 'decisions cannot be changed'); END;
 
