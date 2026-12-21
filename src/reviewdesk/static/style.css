@@ -109,3 +109,11 @@ blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--rule); 
 .skip:focus { left: 1rem; top: .5rem; z-index: 1; }
 
 .top [aria-current] { text-decoration: underline; text-underline-offset: .3rem; text-decoration-thickness: 2px; }
+
+/* On paper: only the facts, no menu and no buttons. */
+@media print {
+  .top, .skip, form, .next { display: none; }
+  :root, .sheet, .scroll { background: #fff; }
+  .scroll { overflow: visible; border: 0; }
+  tr { break-inside: avoid; }
+}
