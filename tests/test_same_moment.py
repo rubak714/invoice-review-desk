@@ -5,6 +5,8 @@ import threading
 
 from reviewdesk import store
 
+# Rubaiya explains: Eight people run through the same door at the same second. Only one may get
+# through. This test lets them run.
 ORDERS = b"po_number,supplier,amount,currency\nPO-1,Acme,100.00,EUR\n"
 INVOICES = b"invoice_number,supplier,po_number,amount,currency\nA-1,Acme,PO-1,%s,EUR\n"
 
