@@ -10,3 +10,6 @@ dist/
 # The local database holds review decisions. It never belongs in git.
 *.sqlite3
 *.sqlite3-*
+
+# The website is built, not stored.
+_site/
