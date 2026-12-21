@@ -15,6 +15,7 @@ from reviewdesk.rules import TITLES, check_batch
 from reviewdesk.web import create_app
 
 
+# Rubaiya explains: This is the light switch. You type review-desk, and the desk opens.
 def main(arguments: Sequence[str] | None = None) -> int:
     """Read the options and do one of the two jobs."""
     parser = argparse.ArgumentParser(prog="review-desk", description="Start Invoice Review Desk.")
