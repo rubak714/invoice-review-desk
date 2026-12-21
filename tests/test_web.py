@@ -196,3 +196,13 @@ def test_results_can_be_filtered_by_status(browser):
     # The numbers at the top still describe the whole upload.
     assert "6 invoices need a person" in page
     assert "INV-1003" in text(browser.get("/uploads/1?status=nonsense"))
+
+
+def test_the_overview_tells_the_story_in_numbers(browser):
+    assert "No invoices yet" in text(browser.get("/overview"))
+    browser.post("/uploads/sample/mixed")
+    browser.post("/invoices/3/decision", verdict="rejected", reviewer="Mina", comment="No")
+    page = text(browser.get("/overview"))
+    assert "9 invoices came in." in page
+    assert "sure about 3. A person was asked about 6, and has answered 1 so far." in page
+    assert "Possible duplicate: 1" in page

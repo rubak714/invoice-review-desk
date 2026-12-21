@@ -63,6 +63,7 @@ def create_app(database: str | None = None) -> Flask:
     app.get("/uploads/<int:batch_id>/results.csv")(batch_csv)
     app.get("/invoices/<int:invoice_id>")(show_invoice)
     app.post("/invoices/<int:invoice_id>/decision")(record_decision)
+    app.get("/overview")(overview)
     app.get("/waiting")(waiting)
     app.get("/history")(history)
     app.get("/history.csv")(history_csv)
@@ -214,6 +215,15 @@ def record_decision(invoice_id: int):
         return show_invoice(invoice_id, str(error), 409)
     session["reviewer"] = form["reviewer"].strip()
     return redirect(url_for("show_invoice", invoice_id=invoice_id))
+
+
+def overview():
+    """The whole desk in two small charts."""
+    counts = store.count_statuses(_database())
+    reasons = [(TITLES[row["code"]], row["times"]) for row in store.count_reasons(_database())]
+    return render_template(
+        "overview.html", counts=counts, total=sum(counts.values()), reasons=reasons
+    )
 
 
 def waiting():

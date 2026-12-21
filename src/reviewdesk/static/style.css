@@ -117,3 +117,12 @@ blockquote { margin: 0; padding-left: 1rem; border-left: 3px solid var(--rule); 
   .scroll { overflow: visible; border: 0; }
   tr { break-inside: avoid; }
 }
+
+.bars th { width: 1%; padding: .4rem .8rem .4rem 0; font-size: 1rem; font-weight: 400; color: inherit; }
+.bars td { padding: .4rem 0; }
+.bars td.number { width: 3rem; }
+.bars tbody tr { border: 0; }
+.bars svg { display: block; }
+.track { fill: var(--paper); }
+.bar { fill: #2f6299; }
+tr:hover .bar { fill: var(--ink); }

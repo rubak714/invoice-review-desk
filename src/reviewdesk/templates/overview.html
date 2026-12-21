@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% macro bars(rows, most) %}
+<table class="bars">
+  <tbody>
+  {% for label, value in rows %}
+    <tr>
+      <th scope="row">{{ label }}</th>
+      <td><svg width="100%" height="18" role="presentation"><title>{{ label }}: {{ value }}</title><rect width="100%" height="18" class="track"/>{% if value %}<rect width="{{ (100 * value / most) | round(1) }}%" height="18" rx="4" class="bar"/><rect width="4" height="18" class="bar"/>{% endif %}</svg></td>
+      <td class="number">{{ value }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+{% block content %}
+<h1>What happened so far</h1>
+{% if total %}
+<p class="lead">{{ total }} {{ 'invoice' if total == 1 else 'invoices' }} came in.
+The app was sure about {{ counts.matched }}. A person was asked about {{ total - counts.matched }},
+and has answered {{ counts.approved + counts.rejected }} so far.</p>
+<div class="columns">
+  <section class="sheet">
+    <h2>Where did they end up?</h2>
+    {{ bars([('Matched', counts.matched), ('Needs review', counts.waiting), ('Approved', counts.approved), ('Rejected', counts.rejected)], total) }}
+  </section>
+  <section class="sheet">
+    <h2>Why was a person asked?</h2>
+    {% if reasons %}
+    {{ bars(reasons, reasons[0][1]) }}
+    <p class="hint">One invoice can have more than one reason.</p>
+    {% else %}
+    <p>Nobody had to be asked.</p>
+    {% endif %}
+  </section>
+</div>
+{% else %}
+<p>No invoices yet. <a href="{{ url_for('home') }}">Upload some, or try the sample data</a></p>
+{% endif %}
+{% endblock %}
