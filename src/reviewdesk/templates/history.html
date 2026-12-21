@@ -8,7 +8,7 @@
 <p><a href="{{ url_for('history_csv') }}">Download as CSV</a></p>
 <div class="scroll">
 <table>
-  <thead><tr><th>Decision</th><th>Invoice</th><th class="number">Amount</th><th>Reviewer and reason</th><th>What was flagged</th></tr></thead>
+  <thead><tr><th scope="col">Decision</th><th scope="col">Invoice</th><th scope="col" class="number">Amount</th><th scope="col">Reviewer and reason</th><th scope="col">What was flagged</th></tr></thead>
   <tbody>
   {% for row in decisions %}
     <tr>
