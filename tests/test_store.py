@@ -81,3 +81,11 @@ def test_upload_list_counts_open_work(database):
     store.decide(database, row["id"], "rejected", "Mina", "Wrong amount")
     batch = store.list_batches(database)[0]
     assert (batch["total"], batch["waiting"]) == (1, 0)
+
+
+def test_open_cases_from_all_uploads_oldest_first(database):
+    first = save(database, b"200.00")
+    second = save(database, b"200.00")
+    assert [row["id"] for row in store.list_waiting(database)] == [first["id"], second["id"]]
+    store.decide(database, first["id"], "rejected", "Mina", "Wrong amount")
+    assert [row["id"] for row in store.list_waiting(database)] == [second["id"]]

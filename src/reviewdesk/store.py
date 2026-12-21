@@ -142,6 +142,17 @@ def list_invoices(connection: sqlite3.Connection, batch_id: int) -> list[sqlite3
     ).fetchall()
 
 
+def list_waiting(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Every open case from every upload, oldest first, so nothing old gets forgotten."""
+    return connection.execute(
+        f"""
+        SELECT v.*, (SELECT group_concat(f.message, ' ') FROM findings f
+                     WHERE f.invoice_id = v.id) AS reasons
+        FROM ({INVOICE_QUERY}) v WHERE v.status = 'waiting' ORDER BY v.id
+        """
+    ).fetchall()
+
+
 def get_invoice(connection: sqlite3.Connection, invoice_id: int) -> sqlite3.Row | None:
     """One invoice with its status and decision."""
     return connection.execute(
