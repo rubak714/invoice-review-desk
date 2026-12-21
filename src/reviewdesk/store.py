@@ -11,6 +11,8 @@ from reviewdesk.intake import read_invoices, read_orders
 from reviewdesk.money import to_cents
 from reviewdesk.rules import SeenInvoice, check_batch
 
+# Rubaiya explains: This file is the cupboard. When you switch the computer off and on again,
+# everything is still in it.
 VERDICTS = ("approved", "rejected")
 
 # The status is worked out from the findings and the decision every time. It is not a column
@@ -54,6 +56,9 @@ def save_upload(
     invoices, invoice_issues = read_invoices(invoice_data)
     orders, order_issues = read_orders(order_data)
 
+    # Rubaiya explains: Imagine two children who want to write in the same notebook at the same
+    # second. Here one writes, the other waits, and then the second one can see what the first one
+    # wrote.
     # Lock before reading the history. Otherwise two uploads at the same moment would not see
     # each other, and the same invoice could pass in both.
     connection.execute("BEGIN IMMEDIATE")
@@ -93,6 +98,8 @@ def save_upload(
     return batch_id
 
 
+# Rubaiya explains: Now a person speaks. The computer wants three things: yes or no, your name,
+# and why. Without the why, nobody would understand it next month.
 def decide(
     connection: sqlite3.Connection, invoice_id: int, verdict: str, reviewer: str, comment: str
 ) -> None:
