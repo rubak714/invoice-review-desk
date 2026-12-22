@@ -41,6 +41,11 @@ The middle column is the record. The reasons on the right were drafted by Claude
 The comments that start with "Rubaiya explains" are there because I asked for a project that talks
 to its reader in simple words. Claude drafted them in my tone, like the other texts.
 
+## About the four answers in the README
+
+Claude drafted them after the app was built. I read them and took them over as my own view. They
+explain what I think about the choices, and not who had each idea first. The table above does that.
+
 ## What is not claimed
 
 - No accounting team has used this. All companies, invoices and amounts are invented.

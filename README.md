@@ -137,6 +137,24 @@ review-desk check src/reviewdesk/sample_data/invoices.csv src/reviewdesk/sample_
 
 ---
 
+## 💬 Four questions, my answers
+
+**Why invoices?** Everybody understands a bill that is wrong. So I can show how a workflow handles
+a mistake, without explaining a complicated business first.
+
+**Which problem matters most?** For me, the duplicate. A wrong amount costs the difference, but a
+duplicate costs the whole invoice again.
+
+**Is one cent really a problem?** The app flags every cent. I prefer to start strict. If people get
+too many small cases, a company can allow a small difference later.
+
+**Why does a person decide?** The app sees the paper, but not the phone call. And somebody must be
+able to explain the decision later.
+
+<sub>Claude drafted these answers. I read them, agree with them, and stand behind them.</sub>
+
+---
+
 ## 🧪 How it was tested
 
 ```bash
