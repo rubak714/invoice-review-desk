@@ -9,6 +9,7 @@
 
 {% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
 
+{# Two slips next to each other, so that your eyes can compare. #}
 <div class="columns">
   <section class="sheet slip">
     <h2>The invoice says</h2>
@@ -20,6 +21,7 @@
   </section>
   <section class="sheet slip">
     <h2>The order says</h2>
+    {# Maybe there is no order at all. Then say so. #}
     {% if invoice.order_cents is not none %}
     <dl>
       <div class="{{ 'differs' if 'SUPPLIER_MISMATCH' in codes }}"><dt>Supplier</dt><dd>{{ invoice.order_supplier }}</dd></div>
@@ -32,6 +34,7 @@
   </section>
 </div>
 
+{# The reasons again, in full sentences. #}
 {% if findings %}
 <h2>Why this needs a person</h2>
 <ul class="reasons">
@@ -41,6 +44,7 @@
 </ul>
 {% endif %}
 
+{# The form only appears when there is a question to answer. #}
 {% if invoice.status == 'waiting' %}
 <section class="sheet">
   <h2>Your decision</h2>
@@ -51,18 +55,21 @@
     <input id="reviewer" name="reviewer" maxlength="80" required value="{{ request.form.get('reviewer', session.get('reviewer', '')) }}">
     <label for="comment">Why did you decide this?</label>
     <textarea id="comment" name="comment" rows="3" maxlength="500" required>{{ request.form.get('comment', '') }}</textarea>
+    {# Two buttons of the same size, because yes and no are both good answers. #}
     <div class="actions">
       <button class="approve" name="verdict" value="approved">Approve</button>
       <button class="reject" name="verdict" value="rejected">Reject</button>
     </div>
   </form>
 </section>
+{# Somebody decided already. Show who, and why. #}
 {% elif invoice.verdict %}
 <section class="sheet">
   <h2>{{ invoice.verdict | capitalize }} by {{ invoice.reviewer }}</h2>
   <blockquote>{{ invoice.comment }}</blockquote>
   <p class="hint">{{ invoice.decided_at }}</p>
 </section>
+{# Go on with the next one, without searching. #}
 {% if next_case %}
 <p><a class="next" href="{{ url_for('show_invoice', invoice_id=next_case.id) }}">Next open case: {{ next_case.number }}</a></p>
 {% else %}

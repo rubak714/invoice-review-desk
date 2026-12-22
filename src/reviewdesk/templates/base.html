@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+{# For people who use the keyboard: jump over the menu. #}
 <a class="skip" href="#content">Skip to the content</a>
+{# The same menu on every page. #}
 <header class="top">
   <a class="brand" href="{{ url_for('home') }}">Invoice Review Desk</a>
   <nav>
@@ -18,9 +20,11 @@
     <a href="{{ url_for('history') }}"{% if request.endpoint == 'history' %} aria-current="page"{% endif %}>History</a>
   </nav>
 </header>
+{# Here each page puts its own content. #}
 <main id="content">
 {% block content %}{% endblock %}
 </main>
+{# An honest sentence on every page. #}
 <footer>
   A portfolio project by Rubaiya Kabir Pranti, with synthetic data. It runs on this computer
   only and it never pays an invoice.

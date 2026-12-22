@@ -2,16 +2,20 @@
 {# Rubaiya explains: This is the front door. You bring two files, or you take our invented ones
    and just play. #}
 {% block content %}
+{# The question comes first, because it is the reason for this page. #}
 <h1>Which invoices need a person today?</h1>
 <p class="lead">Upload the invoices and the purchase orders. The ones that match are done.
 The ones that do not match wait here, with the reason, until somebody decides.</p>
 
+{# If the last upload did not work, the reason stands here. #}
 {% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
 
 <div class="columns">
+  {# Left side: your own files. #}
   <section class="sheet">
     <h2>Check your files</h2>
     <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      {# The secret sticker from the waiter in web.py. #}
       <input type="hidden" name="form_token" value="{{ form_token() }}">
       <label for="invoices">Invoices (CSV, or one e-invoice as XML)</label>
       <input id="invoices" type="file" name="invoices" accept=".csv,.xml,text/csv,text/xml" required>
@@ -23,6 +27,7 @@ The ones that do not match wait here, with the reason, until somebody decides.</
     </form>
   </section>
 
+  {# Right side: invented files, for people who only want to look around. #}
   <section class="sheet">
     <h2>Or try the sample data</h2>
     <p>All companies and amounts are invented.</p>
@@ -48,6 +53,7 @@ The ones that do not match wait here, with the reason, until somebody decides.</
   </section>
 </div>
 
+{# Only show old uploads if there are any. #}
 {% if batches %}
 <h2>Earlier uploads</h2>
 <div class="scroll">

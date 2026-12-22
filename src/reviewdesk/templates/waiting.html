@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Open cases{% endblock %}
 {% block content %}
+{# No open cases is good news, so the page says it in big letters. #}
 <h1>{{ 'Open cases' if invoices else 'No open cases' }}</h1>
 {% if invoices %}
 <p class="lead">From every upload, oldest first.</p>
@@ -8,6 +9,7 @@
 <table class="results">
   <thead><tr><th scope="col">Upload</th><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col" class="number">Amount</th><th scope="col">Why</th></tr></thead>
   <tbody>
+  {# The oldest one comes first. It has waited the longest. #}
   {% for invoice in invoices %}
     <tr>
       <td><a href="{{ url_for('show_batch', batch_id=invoice.batch_id) }}">Upload {{ invoice.batch_id }}</a></td>

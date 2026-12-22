@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Overview{% endblock %}
+{# One small bar chart, used two times. The number always stands next to the bar. #}
 {% macro bars(rows, most) %}
 <table class="bars">
   <tbody>
@@ -16,6 +17,7 @@
 {# Rubaiya explains: If you have only ten seconds, look here. Long bar means many, short bar
    means few. #}
 {% block content %}
+{# The story in one sentence, then the pictures. #}
 <h1>What happened so far</h1>
 {% if total %}
 <p class="lead">{{ total }} {{ 'invoice' if total == 1 else 'invoices' }} came in.

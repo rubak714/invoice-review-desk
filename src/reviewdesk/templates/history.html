@@ -12,6 +12,7 @@
 <table>
   <thead><tr><th scope="col">Decision</th><th scope="col">Invoice</th><th scope="col" class="number">Amount</th><th scope="col">Reviewer and reason</th><th scope="col">What was flagged</th></tr></thead>
   <tbody>
+  {# The newest decision stands at the top. #}
   {% for row in decisions %}
     <tr>
       <td>{{ stamp(row.verdict) }}<p class="hint">{{ row.decided_at }}</p></td>

@@ -4,9 +4,11 @@
 {# Rubaiya explains: The strange letters lie on top, because they need you. The good ones lie
    below, because they do not. #}
 {% block content %}
+{# Say the most important thing first: how many need a person. #}
 <h1>{% if counts.waiting == 1 %}1 invoice needs a person{% elif counts.waiting %}{{ counts.waiting }} invoices need a person{% elif issues %}{{ issues | length }} {{ 'row' if issues | length == 1 else 'rows' }} could not be read{% else %}Nothing is waiting{% endif %}</h1>
 <p class="lead">Upload {{ batch.id }} from {{ batch.created_at }}: {{ batch.invoice_file }} checked against {{ batch.order_file }}.</p>
 
+{# Every word next to a number is also a filter. Press it. #}
 <ul class="tally">
   <li><b>{{ counts.matched }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='matched') }}">matched</a></li>
   <li><b>{{ counts.waiting }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='waiting') }}">waiting</a></li>
@@ -14,10 +16,12 @@
   <li><b>{{ counts.rejected }}</b> <a href="{{ url_for('show_batch', batch_id=batch.id, status='rejected') }}">rejected</a></li>
   <li><b>{{ issues | length }}</b> {{ 'row' if issues | length == 1 else 'rows' }} not read</li>
 </ul>
+{# How much money is waiting for an answer. #}
 {% if open_cents %}
 <p>Waiting in total: {% for currency, cents in open_cents.items() %}<b>{{ cents | money(currency) }}</b>{{ ' and ' if not loop.last }}{% endfor %}</p>
 {% endif %}
 
+{# Rows nobody could read stand above the table, so that you do not miss them. #}
 {% if issues %}
 <section class="sheet unread">
   <h2>These rows could not be read</h2>
@@ -39,6 +43,7 @@
 <table class="results">
   <thead><tr><th scope="col">Status</th><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col">Order</th><th scope="col" class="number">Amount</th><th scope="col">Why</th></tr></thead>
   <tbody>
+  {# One row for each invoice. #}
   {% for invoice in invoices %}
     <tr>
       <td>{{ stamp(invoice.status) }}</td>
@@ -47,6 +52,7 @@
       <td class="reference">{{ invoice.po_number or 'none' }}</td>
       <td class="number">{{ invoice.cents | money(invoice.currency) }}</td>
       <td class="why">
+      {# Every reason in a full sentence. #}
       {% for finding in findings.get(invoice.id, []) %}
         <p><b>{{ titles[finding.code] }}.</b> {{ finding.message }}</p>
       {% else %}
