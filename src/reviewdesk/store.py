@@ -34,8 +34,11 @@ class NotReviewable(Exception):
 
 def connect(path: str) -> sqlite3.Connection:
     """Open the database. Transactions are started by hand, see save_upload."""
+    # Open the cupboard. If it does not exist yet, SQLite builds it.
     connection = sqlite3.connect(path, isolation_level=None)
+    # Now we can ask for row["supplier"] and not only for "column number four".
     connection.row_factory = sqlite3.Row
+    # A decision must belong to a real invoice. SQLite only checks this when we ask.
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
@@ -53,6 +56,7 @@ def save_upload(
     order_data: bytes,
 ) -> int:
     """Read both files, check them, save everything, and return the number of the upload."""
+    # Read first. If a file is useless, we stop here and save nothing.
     invoices, invoice_issues = read_invoices(invoice_data)
     orders, order_issues = read_orders(order_data)
 
@@ -62,15 +66,21 @@ def save_upload(
     # Lock before reading the history. Otherwise two uploads at the same moment would not see
     # each other, and the same invoice could pass in both.
     connection.execute("BEGIN IMMEDIATE")
+    # Everything below is saved together or not at all. No half finished work.
     with connection:
+        # Ask the careful friend, and hand over the notebook.
         results = check_batch(invoices, orders, _history(connection))
+        # Write down the upload itself: when, and which files.
         batch_id = connection.execute(
             "INSERT INTO batches (created_at, invoice_file, order_file) VALUES (?, ?, ?)",
             (_now(), invoice_file, order_file),
         ).lastrowid
         for result in results:
+            # Take one answer apart into the invoice and its order.
             invoice, order = result.invoice, result.order
             invoice_id = connection.execute(
+                # The question marks are important. The text goes in as text and can never become
+                # a command.
                 "INSERT INTO invoices (batch_id, line, number, supplier, po_number, cents,"
                 " currency, order_supplier, order_cents, order_currency)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -87,10 +97,12 @@ def save_upload(
                     order.currency if order else None,
                 ),
             ).lastrowid
+            # Save every reason that belongs to this invoice.
             connection.executemany(
                 "INSERT INTO findings (invoice_id, code, message) VALUES (?, ?, ?)",
                 [(invoice_id, finding.code, finding.message) for finding in result.findings],
             )
+        # Save the rows nobody could read, too.
         connection.executemany(
             "INSERT INTO row_issues (batch_id, file, line, message) VALUES (?, ?, ?, ?)",
             [(batch_id, i.file, i.line, i.message) for i in invoice_issues + order_issues],
@@ -104,23 +116,30 @@ def decide(
     connection: sqlite3.Connection, invoice_id: int, verdict: str, reviewer: str, comment: str
 ) -> None:
     """Record one decision by one person. A second decision on the same invoice is refused."""
+    # Spaces alone are not a name and not a reason.
     reviewer, comment = reviewer.strip(), comment.strip()
+    # Only two answers exist. "Maybe" is not one of them.
     if verdict not in VERDICTS:
         raise ValueError("Please choose approve or reject.")
+    # No name, no decision.
     if not reviewer:
         raise ValueError("Please write your name, so the history shows who decided.")
+    # No reason, no decision.
     if not comment:
         raise ValueError("Please write a short reason, so the next person understands it.")
 
+    # Is there a question to answer at all?
     invoice = get_invoice(connection, invoice_id)
     if invoice is None or invoice["status"] == "matched":
         raise NotReviewable("This invoice has no open question, so there is nothing to decide.")
     try:
         connection.execute(
+            # I want a person here. The app sees the paper, but not the phone call.
             "INSERT INTO decisions (invoice_id, verdict, reviewer, comment, decided_at)"
             " VALUES (?, ?, ?, ?, ?)",
             (invoice_id, verdict, reviewer, comment, _now()),
         )
+    # The database says: there is a decision already. The first one counts.
     except sqlite3.IntegrityError as error:
         raise NotReviewable("Somebody already decided this invoice.") from error
 
@@ -169,6 +188,7 @@ def get_invoice(connection: sqlite3.Connection, invoice_id: int) -> sqlite3.Row 
 
 def list_findings(connection: sqlite3.Connection, batch_id: int) -> dict[int, list[sqlite3.Row]]:
     """The findings of one upload, grouped by invoice."""
+    # Sort the reasons into small piles, one pile for each invoice.
     grouped: dict[int, list[sqlite3.Row]] = {}
     for row in connection.execute(
         "SELECT f.* FROM findings f JOIN invoices i ON i.id = f.invoice_id"
@@ -188,6 +208,7 @@ def list_row_issues(connection: sqlite3.Connection, batch_id: int) -> list[sqlit
 
 def count_statuses(connection: sqlite3.Connection) -> dict[str, int]:
     """How many invoices ended up where, over all uploads."""
+    # Start at zero, so that an empty group still shows up as 0.
     counts = {status: 0 for status in ("matched", "waiting", "approved", "rejected")}
     counts.update(
         connection.execute(
@@ -231,6 +252,7 @@ def _history(connection: sqlite3.Connection) -> list[SeenInvoice]:
     ]
 
 
+# Everybody uses the same clock here, no matter in which country they sit.
 def _now() -> str:
     """The current time in UTC, so the history does not jump when the clocks change."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
