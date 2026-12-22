@@ -53,23 +53,29 @@ def orders() -> str:
 # computer that only says "no" teaches you nothing.
 def play(request: str) -> str:
     """Check one typed invoice against the wall and against the pile of earlier ones."""
+    # The page sends text. This turns it into something Python understands.
     asked = json.loads(request)
     first = "Can I read it?"
     try:
+        # Can we read what the visitor typed?
         invoice = _read(asked["invoice"])
+    # No. Then the game stops at the first question.
     except ValueError as error:
         return json.dumps(
             {"result": "unreadable", "steps": [_step(first, "problem", f"No: {error}.")]}
         )
 
+    # The letters this visitor already sent, so that the duplicate check can work.
     pile = [
         SeenInvoice(old["number"], old["supplier"], old["po_number"], old["where"], old["rejected"])
         for old in asked["pile"]
     ]
+    # The real rules, the same ones as in the app.
     checked = check_batch([invoice], _orders(), pile)[0]
     steps = [_step(first, "ok", f"Yes, it says {show(invoice.amount, invoice.currency)}.")]
     return json.dumps(
         {
+            # One finding is enough, and the visitor has to decide.
             "result": "waiting" if checked.findings else "matched",
             "steps": steps + _answers(checked),
         }
@@ -85,7 +91,9 @@ def _answers(checked: Checked) -> list[dict[str, str]]:
         )
         for finding in checked.findings
     }
+    # Some questions make no sense after a certain answer.
     skipped = set()
+    # No order on the wall? Then there is nothing to compare with.
     if "UNKNOWN_ORDER" in messages:
         skipped = {
             "ORDER_ALREADY_BILLED",
@@ -99,9 +107,11 @@ def _answers(checked: Checked) -> list[dict[str, str]]:
         skipped.add("AMOUNT_MISMATCH")
 
     answers = []
+    # Walk through the questions, always in the same order.
     for question, code, fine in QUESTIONS:
         if code in messages:
             answers.append(_step(question, "problem", messages[code]))
+        # Say honestly that we did not ask, and do not show a green tick.
         elif code in skipped:
             answers.append(_step(question, "skipped", "Not asked, because of the answer above."))
         else:
@@ -114,6 +124,7 @@ def _read(cells: dict[str, str]) -> Invoice:
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(INVOICE_COLUMNS)
+    # Write the typed text as one row of a table, and then read it again like a file.
     writer.writerow([cells[column] for column in INVOICE_COLUMNS])
     try:
         invoices, issues = read_invoices(out.getvalue().encode())
