@@ -1,31 +1,38 @@
 /* Code written by Claude (AI). Only what the game needs on top of the look of the app. */
 .brand { color: #fff; }
+/* The wall with the yellow notes. */
 .wall { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.6rem; padding: 0; list-style: none; }
 .note { min-width: 12rem; padding: .9rem 1.1rem; background: #fff7d6; border: 1px solid #dccb8a; border-top: 6px solid #c9b25c; }
 .note b, .note span { display: block; }
 .note span:last-child { font-family: var(--number); }
 .desk { align-items: start; }
+/* The buttons with the ready invoices. */
 .tricks { display: flex; flex-wrap: wrap; gap: .5rem; }
 .tricks button { padding: .4rem .7rem; font-size: .95rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 select { width: 100%; padding: .55rem .6rem; font: inherit; color: inherit; background: #fff; border: 1px solid #7d8da0; border-radius: 3px; }
 button:disabled { opacity: .55; cursor: default; }
+/* The list of questions. */
 .steps { margin: 0; padding: 0; list-style: none; }
 .steps li { display: grid; grid-template-columns: 1.8rem 1fr; padding: .55rem 0; border-top: 1px solid var(--rule); }
 .steps li:first-child { border-top: 0; }
 .steps .empty { display: block; color: var(--soft); }
 .steps b, .steps p { grid-column: 2; margin: 0; }
 .steps .mark { grid-row: 1 / span 2; font-weight: 700; }
+/* Green for fine, amber for strange, grey for not asked. */
 .steps .is-ok .mark { color: var(--green); }
 .steps .is-problem .mark, .steps .is-problem p { color: var(--amber); }
 .steps .is-problem p { font-weight: 600; }
 .steps .is-skipped { color: var(--soft); }
+/* The stamp at the end. */
 #verdict:not(:empty) { margin: 1rem 0; }
 #verdict .stamp { margin-right: .8rem; font-size: 1.1rem; }
 #decision { margin-top: 1rem; border-top: 2px solid var(--ink); padding-top: 1rem; }
+/* Everything you already sent. */
 .pile { padding-left: 1.4rem; }
 .pile li { margin-bottom: .6rem; }
 .pile .stamp { margin: 0 .5rem; }
+/* A small movement when something new arrives, but only for people who like that. */
 @media (prefers-reduced-motion: no-preference) {
   .steps li:not(.empty), #verdict .stamp { animation: arrive .25s ease-out; }
   @keyframes arrive { from { opacity: 0; translate: 0 -.4rem; } }
