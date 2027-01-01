@@ -41,6 +41,9 @@ The middle column is the record. The reasons on the right were drafted by Claude
 The comments that start with "Rubaiya explains" are there because I asked for a project that talks
 to its reader in simple words. Claude drafted them in my tone, like the other texts.
 
+The pages [AI or not](ai-or-not.md) and [my decisions](my-decisions.md) came later. Claude wrote the first version of
+both. The choices on the second page stay open until I make them.
+
 ## About the four answers in the README
 
 Claude drafted them after the app was built. I read them and took them over as my own view. They

@@ -41,6 +41,9 @@ If this picture makes sense to you, you already understand the project. The
 It is workflow automation with clear rules. It is not artificial intelligence, and I will not
 call it that to sound modern. All companies and amounts in here are invented.
 
+Why I left AI out, and where it would help: [five lessons](docs/ai-or-not.md). Three choices that wait
+for me: [my decisions](docs/my-decisions.md).
+
 ---
 
 ## 🎮 Try to trick it
